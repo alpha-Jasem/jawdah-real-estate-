@@ -325,6 +325,8 @@ html[lang="en"] .opt { font-family: var(--f-num); font-weight: 600; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
 @media (max-width: 1000px) {
+  /* backdrop-filter makes the fixed .nav resolve against the header (iOS Safari) -> collapsed, transparent menu */
+  .hdr { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--paper); }
   .nav { position: fixed; inset: 72px 0 0; flex-direction: column; justify-content: flex-start; padding: 40px var(--gut-r) 40px var(--gut-l); gap: 6px; background: var(--paper); font-size: 22px; opacity: 0; visibility: hidden; transition: opacity .2s, visibility .2s; margin: 0; overscroll-behavior: contain; }
   .nav a { padding: 14px 0; border-bottom: 1px solid var(--line); }
   .menu-open .nav { opacity: 1; visibility: visible; }
