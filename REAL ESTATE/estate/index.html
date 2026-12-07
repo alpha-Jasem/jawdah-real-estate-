@@ -3,9 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>عقارات جودة — شقق وفلل للإيجار والبيع في جدة</title>
-<meta name="description" content="عقارات تديرها جودة العقارية في جدة: شقق وفلل وأدوار ومحلات للإيجار والبيع، بالأسعار والصور، ومعاينة نرتّبها لك،.">
+<title>شقق للإيجار في جدة سنوي | عقارات جودة</title>
+<meta name="description" content="شقق للإيجار السنوي في جدة بعقود موثّقة في إيجار ودفعات مريحة. تصفّح الشقق حسب الحي والسعر وعدد الغرف، شوف أفضل الفرص، واحجز معاينة مع جودة العقارية.">
 <link rel="canonical" href="https://jawdah.com.sa/estate">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "كم سعر إيجار شقة في جدة؟", "acceptedAnswer": {"@type": "Answer", "text": "يختلف حسب الحي والمساحة وعدد الغرف. تشوف في هذه الصفحة السعر السنوي لكل شقة متاحة، وتقدر ترتّبها من الأقل سعرًا أو تفلترها حسب ميزانيتك."}}, {"@type": "Question", "name": "هل عقود الإيجار موثّقة في منصة إيجار؟", "acceptedAnswer": {"@type": "Answer", "text": "نعم، كل عقد إيجار سكني عن طريق جودة العقارية يُسجَّل في منصة إيجار."}}, {"@type": "Question", "name": "هل أقدر أدفع الإيجار على دفعات؟", "acceptedAnswer": {"@type": "Answer", "text": "طريقة الدفع (دفعة واحدة أو دفعات) يتم الاتفاق عليها حسب العقار والمالك، وتوضّح في العقد."}}, {"@type": "Question", "name": "كيف أحجز معاينة لشقة؟", "acceptedAnswer": {"@type": "Answer", "text": "افتح الشقة واضغط «اطلب معاينة»، اختر اليوم والوقت واكتب اسمك وجوالك، ويتواصل معك فريق جودة لتأكيد الموعد."}}, {"@type": "Question", "name": "وش يعني «أفضل فرصة»؟", "acceptedAnswer": {"@type": "Answer", "text": "شارة نحطها على الشقة اللي سعر المتر فيها أقل من متوسط الشقق المشابهة في الموقع، يعني مساحة أكبر مقابل سعرها."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "RealEstateAgent", "name": "جودة العقارية", "url": "https://jawdah.com.sa/estate", "telephone": "+966532145552", "areaServed": {"@type": "City", "name": "Jeddah"}, "address": {"@type": "PostalAddress", "addressLocality": "Jeddah", "addressCountry": "SA"}}</script>
 <meta property="og:title" content="عقارات جودة">
 <meta property="og:description" content="شقق وفلل للإيجار والبيع في جدة، تحت إدارة جودة العقارية.">
 <meta property="og:image" content="https://jawdah.com.sa/media/estate-hero.webp">
@@ -214,7 +216,37 @@ label.f { display: grid; gap: 5px; font-size: 13px; font-weight: 600; color: var
   .ai-band { grid-template-columns: 1fr auto; align-items: center; padding: 28px 32px; }
   .kv { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+.card .ribbon { position: absolute; top: 12px; inset-inline-start: 12px; display: flex; gap: 6px; flex-wrap: wrap; z-index: 1; }
+.card .ribbon .badge { position: static; }
+.badge.deal { background: #2f7d5b; color: #fff; }
+.badge.best { background: var(--sand); color: #fff; box-shadow: 0 6px 16px -6px rgba(184,154,94,.8); }
+.card.dealc { border-color: #bfe0cf; }
+.card.bestc { border: 2px solid var(--sand); box-shadow: 0 24px 50px -30px rgba(184,154,94,.9); }
+.monthly { font-size: 13px; color: var(--ink-3); }
+.saving { font-size: 13px; font-weight: 700; color: #2f7d5b; background: #e8f5ee; border-radius: 8px; padding: 4px 8px; justify-self: start; }
+.amen-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.amen-row span { font-size: 12px; padding: 3px 8px; border-radius: 6px; background: var(--sunk); color: var(--ink-2); }
+.why-best { font-size: 13.5px; color: #7a6233; background: var(--sand-soft); border-radius: 10px; padding: 8px 10px; }
+.types { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+.types::-webkit-scrollbar { display: none; }
+.types .chip { font-size: 14.5px; padding: 8px 16px; }
+.seo { display: grid; gap: 22px; padding-block: 10px 30px; }
+.seo h2 { font-size: 20px; }
+.seo p { color: var(--ink-2); max-width: 75ch; }
+.faq details { border: 1px solid var(--line); border-radius: 12px; padding: 4px 16px; background: var(--surface); }
+.faq details + details { margin-top: 8px; }
+.faq summary { cursor: pointer; font-weight: 700; padding: 12px 0; }
+.faq details p { padding-bottom: 14px; }
+.dist-links { display: flex; flex-wrap: wrap; gap: 6px; }
+.dist-links button { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 5px 12px; font-size: 13px; color: var(--ink-2); }
+.dist-links button b { color: var(--teal-ink); margin-inline-start: 4px; }
 @media (min-width: 960px) {
+  .card.bestc { grid-column: span 2; display: grid; grid-template-columns: 1.15fr 1fr; }
+  .card.bestc .card-open { display: contents; }
+  .card.bestc .ph { aspect-ratio: auto; min-height: 100%; grid-row: span 2; }
+  .card.bestc .cf { grid-column: 2; }
+  .card.bestc h3 { font-size: 19px; }
+  .card.bestc .price b { font-size: 26px; }
   .nav { display: flex; }
   .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .hero .wrap { padding-block: 70px 44px; }
@@ -272,10 +304,16 @@ label.f { display: grid; gap: 5px; font-size: 13px; font-weight: 600; color: var
     <div class="tools"><span class="count" id="count" aria-live="polite"></span>
       <label class="sr" for="fSort">الترتيب</label><select class="sel" id="fSort" data-f="sort"><option value="new">الأحدث</option><option value="low">الأقل سعرًا</option><option value="high">الأعلى سعرًا</option><option value="area">الأكبر مساحة</option></select></div>
   </div>
+  <div class="types" id="types" role="group" aria-label="نوع العقار"></div>
   <div class="chips" id="beds" role="group" aria-label="عدد الغرف"></div>
   <div class="grid" id="grid" aria-live="polite"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
   <div class="ai-band"><div><h2 style="font-size:20px">ما لقيت اللي تبيه؟</h2><p>سجّل اللي تدوّر عليه، وأول ما ينزل عقار يناسبك يتواصل معك فريق جودة على واتساب.</p></div>
     <div class="btns"><button class="btn" type="button" data-act="alert"><svg class="i" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 003.4 0"/></svg> نبّهني بالجديد</button><a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/966532145552?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%D8%8C%20%D8%A3%D8%A8%D8%BA%D9%89%20%D8%A3%D8%B3%D8%AA%D9%81%D8%B3%D8%B1%20%D8%B9%D9%86%20%D8%A7%D9%84%D8%B9%D9%82%D8%A7%D8%B1%D8%A7%D8%AA">واتساب</a></div></div>
+</div></section>
+<section class="seo gut" aria-labelledby="seoT"><div class="wrap" style="display:grid;gap:22px">
+  <div><h2 id="seoT">شقق للإيجار في جدة، حسب الحي</h2><p>تبحث عن شقة للإيجار السنوي في جدة؟ هنا كل الشقق اللي تديرها جودة العقارية مع السعر السنوي والمساحة وعدد الغرف والدور، وعقد موثّق في منصة إيجار. اختر حيّك من القائمة وشوف المتاح فيه الآن.</p></div>
+  <div class="dist-links" id="distLinks"></div>
+  <div class="faq"><h2 style="margin-bottom:12px">أسئلة متكررة عن الإيجار في جدة</h2><details><summary>كم سعر إيجار شقة في جدة؟</summary><p>يختلف حسب الحي والمساحة وعدد الغرف. تشوف في هذه الصفحة السعر السنوي لكل شقة متاحة، وتقدر ترتّبها من الأقل سعرًا أو تفلترها حسب ميزانيتك.</p></details><details><summary>هل عقود الإيجار موثّقة في منصة إيجار؟</summary><p>نعم، كل عقد إيجار سكني عن طريق جودة العقارية يُسجَّل في منصة إيجار.</p></details><details><summary>هل أقدر أدفع الإيجار على دفعات؟</summary><p>طريقة الدفع (دفعة واحدة أو دفعات) يتم الاتفاق عليها حسب العقار والمالك، وتوضّح في العقد.</p></details><details><summary>كيف أحجز معاينة لشقة؟</summary><p>افتح الشقة واضغط «اطلب معاينة»، اختر اليوم والوقت واكتب اسمك وجوالك، ويتواصل معك فريق جودة لتأكيد الموعد.</p></details><details><summary>وش يعني «أفضل فرصة»؟</summary><p>شارة نحطها على الشقة اللي سعر المتر فيها أقل من متوسط الشقق المشابهة في الموقع، يعني مساحة أكبر مقابل سعرها.</p></details></div>
 </div></section>
 </main>
 
@@ -319,6 +357,7 @@ label.f { display: grid; gap: 5px; font-size: 13px; font-weight: 600; color: var
 
   const TYPES = { apartment: 'شقة', villa: 'فيلا', floor: 'دور', annex: 'ملحق', shop: 'محل', office: 'مكتب', land: 'أرض' };
   const AMEN = { parking: 'موقف', gym: 'نادي رياضي', pool: 'مسبح', security: 'حراسة', garden: 'حديقة', maid_room: 'غرفة خادمة', driver_room: 'غرفة سائق', garage: 'كراج', elevator: 'مصعد', furnished: 'مؤثثة', kitchen: 'مطبخ راكب' };
+  const JEDDAH = ['أبحر الشمالية','أبحر الجنوبية','الشراع','الياقوت','الزمرد','الصواري','اللؤلؤ','الفنار','الأمواج','المرجان','البساتين','المحمدية','النعيم','النهضة','الشاطئ','الزهراء','السلامة','الروضة','الخالدية','البوادي','الصفا','المروة','الفيصلية','الرحاب','العزيزية','الربوة','الحمراء','الأندلس','الرويس','البغدادية','الكندرة','العمارية','الشرفية','البلد','الهنداوية','النزلة','الثغر','الجامعة','بني مالك','مشرفة','الورود','السليمانية','الفيحاء','الأجواد','الحرازات','الريان','التيسير','السامر','المنار','الأمير فواز','الحمدانية','الرياض','الصالحية','الواحة','النسيم','الأجاويد','قويزة','المنتزهات','البشائر','الفروسية','الحمدانية الشرقية','طيبة','الرغامة','الكوثر','الوزيرية','غليل','الخمرة','الصناعية'];
   const S = { all: [], hideH: 0, tab: 'av', deal: 'rent', type: 'all', dist: '', max: 0, beds: 0, sort: 'new', favOnly: false, favs: store.get('jwd_favs', []).map(String), cmp: [], book: { day: 1, time: 1 } };
   let USER = store.get('jwd_user', null);
   let sheetMode = '', openId = null;
@@ -342,7 +381,7 @@ label.f { display: grid; gap: 5px; font-size: 13px; font-weight: 600; color: var
       floor: p.floor || '', district: (p.district || '').trim(), city: p.city || 'جدة', desc: p.description_ar || p.description || '',
       amen: Array.isArray(p.amenities) ? p.amenities.filter(Boolean) : [], imgs: Array.isArray(p.images) ? p.images.filter(Boolean) : [],
       status: p.status, closed, inMain: !closed || grace, changed, created, isNew: !closed && Date.now() - created < 7 * 864e5,
-      lic: p.ad_license || p.fal_license || ''
+      lic: p.ad_license || p.fal_license || '', featured: !!p.featured
     };
   }
   async function load() {
@@ -354,6 +393,8 @@ label.f { display: grid; gap: 5px; font-size: 13px; font-weight: 600; color: var
     if (pr.error) return fail();
     S.hideH = st && st.data ? (parseFloat(st.data.value) || 0) : 0;
     S.all = (pr.data || []).map(norm);
+    if (S.all.some(p => p.type === 'apartment' && p.deal === 'rent' && !p.closed)) S.type = 'apartment';
+    score();
     if (!S.all.some(p => p.deal === 'rent' && !p.closed) && S.all.some(p => p.deal === 'sale' && !p.closed)) S.deal = 'sale';
     render(); route();
   }
@@ -394,20 +435,45 @@ label.f { display: grid; gap: 5px; font-size: 13px; font-weight: 600; color: var
       if (S.beds) l = l.filter(p => S.beds === 5 ? p.beds >= 5 : p.beds === S.beds);
       if (S.favOnly) l = l.filter(p => S.favs.includes(p.id));
     }
-    const by = { new: (a, b) => (a.closed - b.closed) || (b.created - a.created), low: (a, b) => a.price - b.price, high: (a, b) => b.price - a.price, area: (a, b) => b.area - a.area }[S.sort];
+    const by = { new: (a, b) => (a.closed - b.closed) || (b.best - a.best) || (b.created - a.created), low: (a, b) => a.price - b.price, high: (a, b) => b.price - a.price, area: (a, b) => b.area - a.area }[S.sort];
     return l.sort(by);
   }
   const unit = p => p.deal === 'rent' ? 'ر.س <small>/ سنويًا</small>' : 'ر.س';
   const ph = (p, cls = '') => p.imgs[0] ? `<img src="${esc(p.imgs[0])}" alt="${esc(p.title)}" loading="lazy" decoding="async">` : HOUSE;
   function specs(p) { return `<ul class="specs">${p.beds ? `<li>${I('bed')} ${p.beds} غرف</li>` : ''}${p.baths ? `<li>${I('bath')} ${p.baths}</li>` : ''}${p.area ? `<li>${I('area')} <span class="num">${fmt(p.area)}</span> م²</li>` : ''}${p.floor ? `<li>${I('floor')} ${/^\d+$/.test(p.floor) ? 'الدور ' + esc(p.floor) : esc(p.floor)}</li>` : ''}</ul>`; }
+  /* price intelligence: price per m² against similar listings */
+  function score() {
+    const pool = S.all.filter(p => !p.closed && p.deal === 'rent' && p.area > 0 && p.price > 0);
+    const avg = l => l.reduce((a, p) => a + p.price / p.area, 0) / l.length;
+    pool.forEach(p => {
+      const peers = pool.filter(x => x.type === p.type && x.id !== p.id);
+      const sameD = peers.filter(x => x.district === p.district);
+      const ref = sameD.length >= 2 ? avg(sameD) : peers.length >= 2 ? avg(peers) : 0;
+      p.ratio = ref ? (p.price / p.area) / ref : 1;
+      p.refD = sameD.length >= 2;
+      p.saving = ref ? Math.round((1 - p.ratio) * 100) : 0;
+      p.deal2 = p.saving >= 10;
+      p.best = false;
+    });
+    const forced = pool.filter(p => p.featured);
+    const best = forced.length ? forced : pool.filter(p => p.saving >= 8).sort((a, b) => a.ratio - b.ratio).slice(0, 1);
+    best.forEach(p => { p.best = true; });
+  }
   function card(p) {
     const ago = Math.max(1, Math.round((Date.now() - p.changed) / 864e5));
     if (S.tab === 'done') return `<article class="card closed"><div class="ph" data-stamp="${p.status === 'sold' ? 'تم البيع' : 'تم التأجير'}">${ph(p)}</div><div class="cb"><div class="price"><b>${fmt(p.price)}</b> ${unit(p)}</div><h3>${esc(p.title)}</h3><p class="loc">${I('pin')} ${esc(p.district || p.city)}</p></div><div class="cf"><span>${p.status === 'sold' ? 'بيع' : 'أُجّر'} قبل ${ago === 1 ? 'يوم' : ago + ' أيام'}</span><button class="btn ghost sm" type="button" data-act="alert">نبّهني بمثله</button></div></article>`;
-    const badge = p.closed ? `<span class="badge done">${p.status === 'sold' ? 'تم البيع' : 'تم التأجير'} للتو</span>` : p.isNew ? '<span class="badge new">جديد</span>' : '';
+    const bs = [];
+    if (p.closed) bs.push(`<span class="badge done">${p.status === 'sold' ? 'تم البيع' : 'تم التأجير'} للتو</span>`);
+    else { if (p.best) bs.push('<span class="badge best">★ أفضل فرصة</span>'); else if (p.deal2) bs.push('<span class="badge deal">سعر مميز</span>'); if (p.isNew) bs.push('<span class="badge new">جديد</span>'); }
+    const badge = bs.length ? `<span class="ribbon">${bs.join('')}</span>` : '';
     const fav = S.favs.includes(p.id);
-    return `<article class="card"><button class="fav" type="button" data-fav="${esc(p.id)}" aria-pressed="${fav}" aria-label="${fav ? 'شيل من المفضلة' : 'أضف للمفضلة'}">${I('heart')}</button>
+    const extra = (p.deal === 'rent' && !p.closed ? `<p class="monthly">تقريبًا <b class="num">${fmt(Math.round(p.price / 12))}</b> ر.س شهريًا</p>` : '')
+      + (!p.closed && p.saving >= 8 ? `<span class="saving">أقل من متوسط ${p.refD ? 'الحي' : 'الشقق المشابهة'} بـ ${p.saving}٪ في سعر المتر</span>` : '')
+      + (p.best ? `<p class="why-best">مساحة ${fmt(p.area)} م² بسعر ${fmt(Math.round(p.price / p.area))} ر.س للمتر سنويًا${p.district ? ' في ' + esc(p.district) : ''}</p>` : '')
+      + (p.amen.length ? `<div class="amen-row">${p.amen.slice(0, 3).map(a => `<span>${esc(AMEN[a] || a)}</span>`).join('')}</div>` : '');
+    return `<article class="card${p.best && !p.closed ? ' bestc' : p.deal2 && !p.closed ? ' dealc' : ''}"><button class="fav" type="button" data-fav="${esc(p.id)}" aria-pressed="${fav}" aria-label="${fav ? 'شيل من المفضلة' : 'أضف للمفضلة'}">${I('heart')}</button>
       <button class="card-open" type="button" data-open="${esc(p.id)}" aria-label="${esc(p.title + '، ' + p.district)}"><div class="ph">${ph(p)}${badge}<span class="deal">${TYPES[p.type]} ${p.deal === 'rent' ? 'للإيجار' : 'للبيع'}</span>${p.imgs.length > 1 ? `<span class="photos">${p.imgs.length} صور</span>` : ''}</div>
-      <div class="cb"><div class="price"><b>${fmt(p.price)}</b> ${unit(p)}</div><h3>${esc(p.title)}</h3><p class="loc">${I('pin')} ${esc(p.district ? p.district + '، ' + p.city : p.city)}</p>${specs(p)}</div></button>
+      <div class="cb"><div class="price"><b>${fmt(p.price)}</b> ${unit(p)}</div>${extra}<h3>${esc(p.title)}</h3><p class="loc">${I('pin')} ${esc(p.district ? p.district + '، ' + p.city : p.city)}</p>${specs(p)}</div></button>
       <div class="cf">${p.closed ? '<span></span>' : `<label class="cmp"><input type="checkbox" data-cmp="${esc(p.id)}" ${S.cmp.includes(p.id) ? 'checked' : ''}> قارن</label>`}${p.lic ? `<span class="mono">ترخيص ${esc(p.lic)}</span>` : ''}</div></article>`;
   }
   function render() {
@@ -417,7 +483,14 @@ label.f { display: grid; gap: 5px; font-size: 13px; font-weight: 600; color: var
     const live = S.all.filter(p => p.inMain && !p.closed);
     const dists = {}; live.filter(p => p.deal === S.deal).forEach(p => { if (p.district) dists[p.district] = (dists[p.district] || 0) + 1; });
     const allD = [...new Set(S.all.map(p => p.district).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ar'));
-    $('fDist').innerHTML = '<option value="">كل الأحياء</option>' + allD.map(d => `<option ${S.dist === d ? 'selected' : ''}>${esc(d)}</option>`).join('');
+    const cnt = {}; live.filter(p => p.deal === S.deal && (S.type === 'all' || p.type === S.type)).forEach(p => { if (p.district) cnt[p.district] = (cnt[p.district] || 0) + 1; });
+    const withL = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]);
+    const rest = [...new Set([...JEDDAH, ...allD])].filter(d => !cnt[d]).sort((a, b) => a.localeCompare(b, 'ar'));
+    $('fDist').innerHTML = '<option value="">كل أحياء جدة</option>' + (withL.length ? `<optgroup label="فيها عقارات الآن">${withL.map(d => `<option value="${esc(d)}" ${S.dist === d ? 'selected' : ''}>${esc(d)} (${cnt[d]})</option>`).join('')}</optgroup>` : '') + `<optgroup label="باقي أحياء جدة">${rest.map(d => `<option value="${esc(d)}" ${S.dist === d ? 'selected' : ''}>${esc(d)}</option>`).join('')}</optgroup>`;
+    $('distLinks').innerHTML = [...withL, ...rest.slice(0, 40)].map(d => `<button type="button" data-qd="${esc(d)}">شقق للإيجار في ${esc(d)}${cnt[d] ? `<b>${cnt[d]}</b>` : ''}</button>`).join('');
+    const tc = k => live.filter(p => p.deal === S.deal && (k === 'all' || p.type === k)).length;
+    $('types').hidden = S.tab === 'done';
+    $('types').innerHTML = [['apartment', 'شقق'], ['villa', 'فلل'], ['floor', 'أدوار'], ['annex', 'ملاحق'], ['shop', 'محلات'], ['office', 'مكاتب'], ['all', 'الكل']].filter(([k]) => k === 'all' || k === 'apartment' || tc(k)).map(([k, l]) => `<button class="chip" type="button" data-type="${k}" aria-pressed="${S.type === k}">${l} <span style="opacity:.6">${tc(k)}</span></button>`).join('');
     const types = [...new Set(live.map(p => p.type))];
     $('fType').innerHTML = '<option value="all">الكل</option>' + Object.keys(TYPES).filter(k => types.includes(k)).map(k => `<option value="${k}" ${S.type === k ? 'selected' : ''}>${TYPES[k]}</option>`).join('');
     $('fMax').innerHTML = maxOpts().map(([v, l]) => `<option value="${v}" ${S.max === v ? 'selected' : ''}>${l}</option>`).join('');
@@ -429,7 +502,7 @@ label.f { display: grid; gap: 5px; font-size: 13px; font-weight: 600; color: var
     $('beds').innerHTML = (S.favOnly ? `<button class="chip" type="button" aria-pressed="true" data-act="favs">${I('heart')} المفضلة فقط · إلغاء</button>` : '') + [[0, 'كل الغرف'], [1, 'غرفة'], [2, 'غرفتين'], [3, '٣ غرف'], [4, '٤ غرف'], [5, '٥ وأكثر']].map(([v, l]) => `<button class="chip" type="button" data-beds="${v}" aria-pressed="${S.beds === v}">${l}</button>`).join('');
     const l = list();
     $('count').textContent = `${l.length} ${S.tab === 'done' ? 'عقار مؤجّر أو مُباع' : 'عقار'}`;
-    $('grid').innerHTML = l.length ? l.map(card).join('') : `<div class="empty"><b>${S.tab === 'done' ? 'ما فيه عقارات مؤجّرة بعد' : S.favOnly ? 'المفضلة فاضية' : 'ما فيه عقار يطابق اختياراتك الحين'}</b><span>${S.favOnly ? 'اضغط على القلب في أي عقار عشان تحفظه هنا.' : 'وسّع الميزانية أو اختر حي ثاني، أو سجّل طلبك وننبّهك أول ما ينزل عقار يناسبك.'}</span><div class="row-b"><button class="btn ghost sm" type="button" data-act="reset">امسح الفلاتر</button><button class="btn sm" type="button" data-act="alert">${I('bell')} نبّهني</button></div></div>`;
+    $('grid').innerHTML = l.length ? l.map(card).join('') : `<div class="empty"><b>${S.tab === 'done' ? 'ما فيه عقارات مؤجّرة بعد' : S.favOnly ? 'المفضلة فاضية' : (S.dist ? 'ما فيه عقار متاح في ' + esc(S.dist) + ' الحين' : 'ما فيه عقار يطابق اختياراتك الحين')}</b><span>${S.favOnly ? 'اضغط على القلب في أي عقار عشان تحفظه هنا.' : 'وسّع الميزانية أو اختر حي ثاني، أو سجّل طلبك وننبّهك أول ما ينزل عقار يناسبك.'}</span><div class="row-b"><button class="btn ghost sm" type="button" data-act="reset">امسح الفلاتر</button><button class="btn sm" type="button" data-act="alert">${I('bell')} نبّهني</button></div></div>`;
     $('favN').hidden = !S.favs.length; $('favN').textContent = S.favs.length;
     $('ctray').classList.toggle('on', S.cmp.length > 0 && !sheetMode);
     $('cthumbs').innerHTML = S.cmp.map(id => { const p = byId(id); return `<span class="t" style="${p && p.imgs[0] ? `background-image:url(&quot;${esc(p.imgs[0])}&quot;)` : ''}"></span>`; }).join('') + `<span style="font-size:13px;font-weight:600">${S.cmp.length} من ٣</span>`;
@@ -555,6 +628,7 @@ label.f { display: grid; gap: 5px; font-size: 13px; font-weight: 600; color: var
     const dl = t.closest('[data-deal]'); if (dl) { S.deal = dl.dataset.deal; S.tab = 'av'; S.max = 0; S.type = 'all'; render(); if (dl.closest('.nav')) toResults(); return; }
     const tb = t.closest('[data-tab]'); if (tb) { S.tab = tb.dataset.tab; render(); return; }
     const qd = t.closest('[data-qd]'); if (qd) { S.dist = qd.dataset.qd; S.tab = 'av'; render(); toResults(); return; }
+    const ty = t.closest('[data-type]'); if (ty) { S.type = ty.dataset.type; S.tab = 'av'; render(); return; }
     const bd = t.closest('[data-beds]'); if (bd) { S.beds = +bd.dataset.beds; render(); return; }
     const dy = t.closest('[data-day]'); if (dy) { S.book.day = +dy.dataset.day; dy.parentElement.querySelectorAll('[data-day]').forEach(b => b.setAttribute('aria-pressed', b === dy)); return; }
     const tm = t.closest('[data-time]'); if (tm) { S.book.time = +tm.dataset.time; tm.parentElement.querySelectorAll('[data-time]').forEach(b => b.setAttribute('aria-pressed', b === tm)); return; }
