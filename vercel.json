@@ -10,5 +10,19 @@
       "destination": "/estate",
       "permanent": true
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/estate/p/:id",
+      "destination": "/api/property?id=:id"
+    },
+    {
+      "source": "/estate/d/:name",
+      "destination": "/api/district?name=:name"
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "/api/sitemap"
+    }
   ]
 }

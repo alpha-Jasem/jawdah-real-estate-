@@ -238,8 +238,9 @@ label.f { display: grid; gap: 5px; font-size: 13px; font-weight: 600; color: var
 .faq summary { cursor: pointer; font-weight: 700; padding: 12px 0; }
 .faq details p { padding-bottom: 14px; }
 .dist-links { display: flex; flex-wrap: wrap; gap: 6px; }
-.dist-links button { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 5px 12px; font-size: 13px; color: var(--ink-2); }
-.dist-links button b { color: var(--teal-ink); margin-inline-start: 4px; }
+.dist-links a { text-decoration: none; }
+.dist-links a, .dist-links button { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 5px 12px; font-size: 13px; color: var(--ink-2); }
+.dist-links a b, .dist-links button b { color: var(--teal-ink); margin-inline-start: 4px; }
 @media (min-width: 960px) {
   .card.bestc { grid-column: span 2; display: grid; grid-template-columns: 1.15fr 1fr; }
   .card.bestc .card-open { display: contents; }
@@ -338,7 +339,7 @@ label.f { display: grid; gap: 5px; font-size: 13px; font-weight: 600; color: var
   const store = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
   const toDigits = s => String(s || '').replace(/[٠-٩]/g, c => '٠١٢٣٤٥٦٧٨٩'.indexOf(c));
   const waLink = t => 'https://wa.me/' + WA + '?text=' + encodeURIComponent(t);
-  const pageUrl = p => location.origin + '/estate#p-' + p.id;
+  const pageUrl = p => location.origin + '/estate/p/' + encodeURIComponent(p.id);
 
   const P = {
     heart: '<path d="M12 20s-7-4.4-9.2-8.6C1.3 8.4 3 5 6.4 5c2 0 3.3 1.1 4 2.3h3.2C14.3 6.1 15.6 5 17.6 5 21 5 22.7 8.4 21.2 11.4 19 15.6 12 20 12 20z"/>',
@@ -455,7 +456,7 @@ label.f { display: grid; gap: 5px; font-size: 13px; font-weight: 600; color: var
       p.deal2 = p.saving >= 10;
       p.best = false;
     });
-    const forced = pool.filter(p => p.featured);
+    const forced = pool.filter(p => p.featured && p.featured === 'best');
     const best = forced.length ? forced : pool.filter(p => p.saving >= 8).sort((a, b) => a.ratio - b.ratio).slice(0, 1);
     best.forEach(p => { p.best = true; });
   }
@@ -472,8 +473,8 @@ label.f { display: grid; gap: 5px; font-size: 13px; font-weight: 600; color: var
       + (p.best ? `<p class="why-best">مساحة ${fmt(p.area)} م² بسعر ${fmt(Math.round(p.price / p.area))} ر.س للمتر سنويًا${p.district ? ' في ' + esc(p.district) : ''}</p>` : '')
       + (p.amen.length ? `<div class="amen-row">${p.amen.slice(0, 3).map(a => `<span>${esc(AMEN[a] || a)}</span>`).join('')}</div>` : '');
     return `<article class="card${p.best && !p.closed ? ' bestc' : p.deal2 && !p.closed ? ' dealc' : ''}"><button class="fav" type="button" data-fav="${esc(p.id)}" aria-pressed="${fav}" aria-label="${fav ? 'شيل من المفضلة' : 'أضف للمفضلة'}">${I('heart')}</button>
-      <button class="card-open" type="button" data-open="${esc(p.id)}" aria-label="${esc(p.title + '، ' + p.district)}"><div class="ph">${ph(p)}${badge}<span class="deal">${TYPES[p.type]} ${p.deal === 'rent' ? 'للإيجار' : 'للبيع'}</span>${p.imgs.length > 1 ? `<span class="photos">${p.imgs.length} صور</span>` : ''}</div>
-      <div class="cb"><div class="price"><b>${fmt(p.price)}</b> ${unit(p)}</div>${extra}<h3>${esc(p.title)}</h3><p class="loc">${I('pin')} ${esc(p.district ? p.district + '، ' + p.city : p.city)}</p>${specs(p)}</div></button>
+      <a class="card-open" href="/estate/p/${encodeURIComponent(p.id)}" data-open="${esc(p.id)}" aria-label="${esc(p.title + '، ' + p.district)}"><div class="ph">${ph(p)}${badge}<span class="deal">${TYPES[p.type]} ${p.deal === 'rent' ? 'للإيجار' : 'للبيع'}</span>${p.imgs.length > 1 ? `<span class="photos">${p.imgs.length} صور</span>` : ''}</div>
+      <div class="cb"><div class="price"><b>${fmt(p.price)}</b> ${unit(p)}</div>${extra}<h3>${esc(p.title)}</h3><p class="loc">${I('pin')} ${esc(p.district ? p.district + '، ' + p.city : p.city)}</p>${specs(p)}</div></a>
       <div class="cf">${p.closed ? '<span></span>' : `<label class="cmp"><input type="checkbox" data-cmp="${esc(p.id)}" ${S.cmp.includes(p.id) ? 'checked' : ''}> قارن</label>`}${p.lic ? `<span class="mono">ترخيص ${esc(p.lic)}</span>` : ''}</div></article>`;
   }
   function render() {
@@ -487,7 +488,7 @@ label.f { display: grid; gap: 5px; font-size: 13px; font-weight: 600; color: var
     const withL = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]);
     const rest = [...new Set([...JEDDAH, ...allD])].filter(d => !cnt[d]).sort((a, b) => a.localeCompare(b, 'ar'));
     $('fDist').innerHTML = '<option value="">كل أحياء جدة</option>' + (withL.length ? `<optgroup label="فيها عقارات الآن">${withL.map(d => `<option value="${esc(d)}" ${S.dist === d ? 'selected' : ''}>${esc(d)} (${cnt[d]})</option>`).join('')}</optgroup>` : '') + `<optgroup label="باقي أحياء جدة">${rest.map(d => `<option value="${esc(d)}" ${S.dist === d ? 'selected' : ''}>${esc(d)}</option>`).join('')}</optgroup>`;
-    $('distLinks').innerHTML = [...withL, ...rest.slice(0, 40)].map(d => `<button type="button" data-qd="${esc(d)}">شقق للإيجار في ${esc(d)}${cnt[d] ? `<b>${cnt[d]}</b>` : ''}</button>`).join('');
+    $('distLinks').innerHTML = withL.map(d => `<a href="/estate/d/${encodeURIComponent(d)}">شقق للإيجار في ${esc(d)}${cnt[d] ? `<b>${cnt[d]}</b>` : ''}</a>`).join('');
     const tc = k => live.filter(p => p.deal === S.deal && (k === 'all' || p.type === k)).length;
     $('types').hidden = S.tab === 'done';
     $('types').innerHTML = [['apartment', 'شقق'], ['villa', 'فلل'], ['floor', 'أدوار'], ['annex', 'ملاحق'], ['shop', 'محلات'], ['office', 'مكاتب'], ['all', 'الكل']].filter(([k]) => k === 'all' || k === 'apartment' || tc(k)).map(([k, l]) => `<button class="chip" type="button" data-type="${k}" aria-pressed="${S.type === k}">${l} <span style="opacity:.6">${tc(k)}</span></button>`).join('');
@@ -618,7 +619,7 @@ label.f { display: grid; gap: 5px; font-size: 13px; font-weight: 600; color: var
   function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2800); }
 
   /* ---------- routing + events ---------- */
-  function route() { const m = location.hash.match(/^#p-(.+)$/); if (m && S.all.length) detail(decodeURIComponent(m[1])); }
+  function route() { if (location.hash === '#alert') { history.replaceState(null, '', location.pathname); return alertForm(); } const m = location.hash.match(/^#p-(.+)$/); if (m && S.all.length) detail(decodeURIComponent(m[1])); }
   addEventListener('hashchange', route);
   const toResults = () => $('results').scrollIntoView({ behavior: 'smooth' });
   document.addEventListener('click', e => {
@@ -633,7 +634,7 @@ label.f { display: grid; gap: 5px; font-size: 13px; font-weight: 600; color: var
     const dy = t.closest('[data-day]'); if (dy) { S.book.day = +dy.dataset.day; dy.parentElement.querySelectorAll('[data-day]').forEach(b => b.setAttribute('aria-pressed', b === dy)); return; }
     const tm = t.closest('[data-time]'); if (tm) { S.book.time = +tm.dataset.time; tm.parentElement.querySelectorAll('[data-time]').forEach(b => b.setAttribute('aria-pressed', b === tm)); return; }
     const sh = t.closest('[data-share]'); if (sh) { share(sh.dataset.share); return; }
-    const op = t.closest('[data-open]'); if (op) { detail(op.dataset.open); return; }
+    const op = t.closest('[data-open]'); if (op) { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); detail(op.dataset.open); return; }
     const a = t.closest('[data-act]'); if (!a) return;
     switch (a.dataset.act) {
       case 'close': close(); break;
