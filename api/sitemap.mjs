@@ -11,6 +11,7 @@ export default async function handler(req, res) {
   const districts = [...new Set(props.map(p => p.district).filter(Boolean))];
   const urls = [
     { loc: '/', mod: '2026-12-08', freq: 'weekly', pr: '1.0' },
+    { loc: '/property-management-jeddah', mod: '2026-12-08', freq: 'monthly', pr: '0.9' },
     { loc: '/estate', mod: day(newest), freq: 'daily', pr: '0.9' },
     ...districts.map(d => ({ loc: dUrl(d), mod: day(props.filter(p => p.district === d).reduce((m, p) => (p.updated > m ? p.updated : m), '')), freq: 'daily', pr: '0.8' })),
     ...props.map(p => ({ loc: pUrl(p), mod: day(p.updated), freq: 'weekly', pr: '0.7', img: p.imgs[0] }))
