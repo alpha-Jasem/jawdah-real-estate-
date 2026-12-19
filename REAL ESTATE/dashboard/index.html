@@ -1380,6 +1380,9 @@ tr:hover td { background: color-mix(in srgb, var(--bg-subtle) 55%, transparent);
         </div>
         <div style="display:flex;gap:10px;flex-wrap:wrap">
           <a class="btn btn-secondary btn-sm" href="/estate" target="_blank" rel="noopener"><i data-lucide="eye" width="14" height="14"></i> فتح موقع العقارات</a>
+          <button class="btn btn-secondary btn-sm" onclick="downloadPropertiesTemplate()"><i data-lucide="download" width="14" height="14"></i> قالب Excel/CSV</button>
+          <button class="btn btn-secondary btn-sm" onclick="document.getElementById('prop-csv').click()"><i data-lucide="upload" width="14" height="14"></i> استيراد عقارات</button>
+          <input type="file" id="prop-csv" accept=".csv,text/csv" style="display:none" onchange="importPropertiesCSV(this)">
           <button class="btn btn-primary" onclick="openAddProperty()"><i data-lucide="plus" width="14" height="14"></i> عقار جديد</button>
         </div>
       </div>
@@ -1576,11 +1579,6 @@ tr:hover td { background: color-mix(in srgb, var(--bg-subtle) 55%, transparent);
 
     <!-- ══ PAGE: MESSAGES ══ -->
     <div class="page" id="page-messages" data-screen-label="07 Messages" style="position:relative">
-      <div style="position:absolute;inset:0;z-index:50;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);background:rgba(15,42,42,.45);border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;pointer-events:all">
-        <div style="font-size:56px">💬</div>
-        <div style="font-family:'Tajawal',sans-serif;font-size:36px;font-weight:800;color:#fff;letter-spacing:.04em">قريباً</div>
-        <div style="font-size:14px;color:rgba(255,255,255,.6)">رسائل الشات بوت قيد التطوير</div>
-      </div>
       <div class="eyebrow" style="margin-bottom:16px">رسائل الشات بوت</div>
       <div class="msg-layout">
         <div class="msg-list" id="msg-list"></div>
@@ -2609,6 +2607,11 @@ async function loadAllData() {
       loadNotifications();
       showToast(`عميل جديد: ${payload.new?.name || ''}`, 'info');
     })
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, async payload => {
+      const m = payload.new || {};
+      await loadMessages();
+      if (m.sender_type === 'visitor') showToast('رسالة جديدة من الموقع', 'info');
+    })
     .subscribe(status => {
       setRealtimeStatus(status === 'SUBSCRIBED');
     });
@@ -3285,12 +3288,13 @@ async function loadMessages() {
   const { data } = await sb.from('messages').select('*').order('created_at', { ascending: true });
   const map = {};
   (data||[]).forEach(m => {
-    if (!map[m.conversation_id]) map[m.conversation_id] = { id: m.conversation_id, name: m.sender_name, initials: m.sender_name.slice(0,2), preview:'', time:'', unread:0, messages:[] };
+    if (!map[m.conversation_id]) { const gen = /^(زائر الموقع|الإدارة|مساعد جودة)/.test(m.sender_name) ? 'زائر #' + String(m.conversation_id).slice(0,4) : m.sender_name; map[m.conversation_id] = { id: m.conversation_id, name: gen, initials: gen.slice(0,2), preview:'', time:'', unread:0, messages:[] }; }
+    if (m.sender_type==='visitor' && !/^(زائر الموقع|الإدارة|مساعد جودة)/.test(m.sender_name)) { map[m.conversation_id].name = m.sender_name; map[m.conversation_id].initials = m.sender_name.slice(0,2); }
     const t = new Date(m.created_at).toLocaleTimeString('ar',{hour:'2-digit',minute:'2-digit'});
-    map[m.conversation_id].messages.push({ text: m.body, dir: m.sender_type==='admin'?'out':'in', time: t });
+    map[m.conversation_id].messages.push({ text: m.body, dir: (m.sender_type==='admin'||m.sender_type==='ai')?'out':'in', ai: m.sender_type==='ai', time: t });
     map[m.conversation_id].preview = m.body.slice(0,40);
     map[m.conversation_id].time = timeAgo(m.created_at);
-    if (!m.read && m.sender_type!=='admin') map[m.conversation_id].unread++;
+    if (!m.read && m.sender_type!=='admin' && m.sender_type!=='ai') map[m.conversation_id].unread++;
   });
   MSGS = Object.values(map);
   // Attach phone from LEADS by name match
@@ -3635,6 +3639,67 @@ async function saveProperty() {
   const propFilesEl = document.getElementById('prop-files');
   if (propFilesEl) propFilesEl.value = '';
   closeModal('modal-property');
+  await loadProperties();
+}
+
+// ═══ استيراد عقارات من ملف CSV (يفتح من Excel: حفظ باسم CSV UTF-8) ═══
+const CSV_COLS = ['title','deal','type','price','area','beds','baths','district','city','floor','license','amenities','description','status'];
+function downloadPropertiesTemplate() {
+  const rows = [CSV_COLS, ['شقة 3 غرف في الروضة','rent','apartment','45000','140','3','2','الروضة','جدة','2','7200012345','مصعد، موقف خاص','شقة جديدة قريبة من الخدمات','active'],
+    ['فيلا للبيع في أبحر','sale','villa','2400000','450','5','6','أبحر الشمالية','جدة','','','حديقة، مسبح','','active']];
+  const csv = '\ufeff' + rows.map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(',')).join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'jawdah-properties-template.csv'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+function parseCSV(t) {
+  t = t.replace(/^\ufeff/, ''); const rows = []; let row = [], f = '', q = false;
+  const delim = (t.split('\n')[0].match(/;/g) || []).length > (t.split('\n')[0].match(/,/g) || []).length ? ';' : ',';
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (q) { if (c === '"') { if (t[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true;
+    else if (c === delim) { row.push(f); f = ''; }
+    else if (c === '\n') { row.push(f.replace(/\r$/, '')); rows.push(row); row = []; f = ''; }
+    else f += c;
+  }
+  if (f || row.length) { row.push(f.replace(/\r$/, '')); rows.push(row); }
+  return rows.filter(r => r.some(x => String(x).trim()));
+}
+async function importPropertiesCSV(input) {
+  const file = input.files && input.files[0]; input.value = '';
+  if (!file) return;
+  const rows = parseCSV(await file.text());
+  if (rows.length < 2) { showToast('الملف فاضي أو بدون صفوف', 'error'); return; }
+  const head = rows[0].map(h => h.trim().toLowerCase());
+  const idx = k => head.indexOf(k);
+  if (idx('title') < 0 || idx('price') < 0) { showToast('لازم يكون في الملف عمودا title وprice. نزّل القالب.', 'error'); return; }
+  const g = (r, k) => (idx(k) >= 0 ? String(r[idx(k)] || '').trim() : '');
+  const num = v => parseFloat(String(v).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^\d.]/g, '')) || 0;
+  const KINDS = ['apartment', 'villa', 'floor', 'annex', 'shop', 'office', 'land'], ST = ['active', 'rented', 'sold', 'inactive'];
+  const payloads = [], bad = [];
+  rows.slice(1).forEach((r, n) => {
+    const title_ar = g(r, 'title'), price = num(g(r, 'price'));
+    if (!title_ar || !price) { bad.push(n + 2); return; }
+    const kind = g(r, 'type').toLowerCase();
+    payloads.push({
+      title_ar, price, price_type: g(r, 'deal').toLowerCase() === 'sale' ? 'sale' : 'rent',
+      area: num(g(r, 'area')), beds: parseInt(num(g(r, 'beds'))) || 0, baths: parseInt(num(g(r, 'baths'))) || 0,
+      district: g(r, 'district'), city: g(r, 'city') || 'جدة',
+      status: ST.includes(g(r, 'status').toLowerCase()) ? g(r, 'status').toLowerCase() : 'active',
+      amenities: g(r, 'amenities').split(/[،,]/).map(x => x.trim()).filter(Boolean),
+      property_type: KINDS.includes(kind) ? kind : 'apartment', floor: g(r, 'floor') || null,
+      ad_license: g(r, 'license') || null, description_ar: g(r, 'description') || null, images: []
+    });
+  });
+  if (!payloads.length) { showToast('ما لقيت صفوف صالحة (العنوان والسعر مطلوبين)', 'error'); return; }
+  if (!confirm(`بيتم إضافة ${payloads.length} عقار${bad.length ? ' (تخطّيت ' + bad.length + ' صف ناقص)' : ''}. تكمل؟`)) return;
+  let { error } = await sb.from('properties').insert(payloads);
+  if (error && /column|schema cache/i.test(error.message)) {
+    const slim = payloads.map(({ property_type, floor, ad_license, description_ar, ...p }) => p);
+    ({ error } = await sb.from('properties').insert(slim));
+  }
+  if (error) { showToast('خطأ: ' + error.message, 'error'); return; }
+  showToast(`تمت إضافة ${payloads.length} عقار ✓ أضف الصور من زر تعديل`, 'success');
   await loadProperties();
 }
 
@@ -4175,15 +4240,15 @@ function renderMessages() {
   if (!list) return;
   if (!MSGS.length) { list.innerHTML='<div style="padding:24px;text-align:center;color:var(--fg-muted);font-size:13px">لا توجد رسائل بعد</div>'; return; }
   list.innerHTML = MSGS.map(m=>`
-    <div class="msg-list-item ${m.id===activeConvId?'active':''}" onclick="openChat('${m.id}')">
+    <div class="msg-list-item ${m.id===activeConvId?'active':''}" onclick="openChat('${escH(m.id)}')">
       <div style="display:flex;align-items:center;gap:10px">
-        <div class="avatar" style="width:38px;height:38px;font-size:13px">${m.initials}</div>
+        <div class="avatar" style="width:38px;height:38px;font-size:13px">${escH(m.initials)}</div>
         <div style="flex:1;min-width:0">
           <div style="display:flex;justify-content:space-between;align-items:center">
-            <span class="name">${m.name}</span>
-            <span class="time">${m.time}</span>
+            <span class="name">${escH(m.name)}</span>
+            <span class="time">${escH(m.time)}</span>
           </div>
-          <div class="preview">${m.preview}</div>
+          <div class="preview">${escH(m.preview)}</div>
         </div>
         ${m.unread?`<span style="width:18px;height:18px;border-radius:999px;background:var(--brand-teal-600);color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0">${m.unread}</span>`:''}
       </div>
@@ -4200,8 +4265,8 @@ function openChat(id) {
   if (li) li.classList.add('active');
   const header=document.getElementById('msg-chat-header');
   header.innerHTML=`
-    <div class="avatar" style="width:38px;height:38px;font-size:13px">${m.initials}</div>
-    <div><div style="font-size:14px;font-weight:700">${m.name}</div><div style="font-size:12px;color:var(--fg-muted)">عبر الشات بوت</div></div>
+    <div class="avatar" style="width:38px;height:38px;font-size:13px">${escH(m.initials)}</div>
+    <div><div style="font-size:14px;font-weight:700">${escH(m.name)}</div><div style="font-size:12px;color:var(--fg-muted)">عبر الشات بوت</div></div>
     <div style="margin-right:auto;display:flex;gap:6px">
       <button class="icon-btn" title="فتح واتساب" onclick="openWhatsApp()" style="color:#25D366">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.025.507 3.934 1.395 5.608L0 24l6.545-1.371A11.945 11.945 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.818 9.818 0 01-5.007-1.371l-.36-.214-3.727.979 1.001-3.636-.234-.374A9.775 9.775 0 012.182 12C2.182 6.57 6.57 2.182 12 2.182S21.818 6.57 21.818 12 17.43 21.818 12 21.818z"/></svg>
@@ -4218,7 +4283,7 @@ function openChat(id) {
   const body=document.getElementById('msg-body');
   body.innerHTML=m.messages.map(msg=>`
     <div>
-      <div class="msg-bubble ${msg.dir}">${msg.text}</div>
+      <div class="msg-bubble ${msg.dir}">${msg.ai?'<small style="display:block;opacity:.7;font-size:11px">🤖 المساعد الآلي</small>':''}${escH(msg.text)}</div>
       <div class="msg-time" style="text-align:${msg.dir==='out'?'left':'right'}">${msg.time}</div>
     </div>
   `).join('');
@@ -4236,7 +4301,7 @@ async function sendMsg() {
     m.messages.push({text,dir:'out',time:now});
     const body=document.getElementById('msg-body');
     const div=document.createElement('div');
-    div.innerHTML=`<div class="msg-bubble out">${text}</div><div class="msg-time" style="text-align:left">${now}</div>`;
+    div.innerHTML=`<div class="msg-bubble out">${escH(text)}</div><div class="msg-time" style="text-align:left">${now}</div>`;
     body.appendChild(div);
     body.scrollTop=body.scrollHeight;
   }

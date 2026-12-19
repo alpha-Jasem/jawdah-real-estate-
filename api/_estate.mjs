@@ -86,6 +86,7 @@ ${jsonld.map(j => `<script type="application/ld+json">${JSON.stringify(j).replac
 <nav><a href="/estate">كل العقارات</a><a href="/">عن جودة</a><a href="https://wa.me/${WA}" target="_blank" rel="noopener">واتساب</a></nav></div></header>
 ${body}
 <footer class="ftr"><div class="wrap"><span>© ${new Date().getFullYear()} <a href="/">جودة العقارية</a> · إدارة أملاك في جدة · مرخّصة من فال وإيجار</span><span>واتساب: <span dir="ltr">+966 53 214 5552</span></span></div></footer>
+<script src="/assets/chat-widget.js" defer></script>
 </body></html>`;
 }
 
