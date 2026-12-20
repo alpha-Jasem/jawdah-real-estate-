@@ -1370,6 +1370,79 @@ th { background: transparent; font-weight: 500; }
 .mg-ov span { font-size: 12px; color: #6b7680; }
 @media (max-width: 768px) { .mg-ov { grid-template-columns: 1fr; } .mg-row-actions { flex-wrap: wrap; } .mg-tab { flex: 1 1 auto; justify-content: center; } }
 @media print { #page-mgmt .mg-actions, #page-mgmt .mg-tabs { display: none !important; } }
+
+/* ══ MERCURY-INSPIRED THEME (light mode only) ══
+   مأخوذ من DESIGN.md الخاص بـ Mercury: شريط علوي ليلي، زر رئيسي واحد مصمت،
+   أزرار ثانوية شفافة، بطاقات بحواف 12px بدون ظلال ثقيلة، أوزان خط خفيفة.
+   الألوان والخطوط هي ألوان جودة وخطوطها. */
+html:not(.dark) {
+  --bg: #fbfcfd; --bg-subtle: #f3f6f6; --border: #e3e9ea;
+  --jd-pill: rgba(23,79,85,.08); --jd-pill-h: rgba(23,79,85,.14);
+  --jd-ink: #14292c; --jd-ink2: #4d6266; --jd-ink3: #6a7d80; --jd-line: #e3e9ea; --jd-soft: #eef4f4;
+  --m-night: #0e3438; --m-on-dark: #eaf1f1; --m-fog: #a9c0c2; --m-glass: rgba(169,192,194,.16); --m-glass-h: rgba(169,192,194,.28);
+  --m-tint: #eef4f4;
+}
+
+/* الشريط العلوي الليلي */
+html:not(.dark) .jn-head { background: var(--m-night); padding-top: 12px; padding-bottom: 12px; margin-bottom: 20px; }
+html:not(.dark) .jn-head #dashboard-logo-img { filter: brightness(0) invert(1); }
+html:not(.dark) .jn-head .jn-brand-txt { color: var(--m-on-dark); }
+html:not(.dark) .jn-head .jn-pill, html:not(.dark) .jn-head .nav-item.jn-pill { background: transparent; color: var(--m-on-dark); font-weight: 500; min-height: 40px; padding: 0 18px; }
+html:not(.dark) .jn-head .jn-pill:hover, html:not(.dark) .jn-head .nav-item.jn-pill:hover:not(.active) { background: var(--m-glass); color: #fff; }
+html:not(.dark) .jn-head .nav-item.jn-pill.active, html:not(.dark) .jn-head .jn-more[open] > .jn-pill { background: var(--m-glass-h); color: #fff !important; }
+html:not(.dark) .jn-head .jn-search.search-bar, html:not(.dark) .jn-head .jn-ico { background: var(--m-glass); color: var(--m-on-dark); }
+html:not(.dark) .jn-head .jn-ico:hover { background: var(--m-glass-h); }
+html:not(.dark) .jn-head .jn-search input { color: var(--m-on-dark); }
+html:not(.dark) .jn-head .jn-search input::placeholder { color: var(--m-fog); }
+html:not(.dark) .jn-head .jn-search svg { color: var(--m-fog); }
+html:not(.dark) .jn-head .rt-indicator { color: var(--m-fog); }
+
+/* البطاقات: حواف 12px وفصل بالحد الخفيف بدل الظل */
+html:not(.dark) .panel, html:not(.dark) .kpi-card, html:not(.dark) .est-panel, html:not(.dark) .jd-card {
+  background: #fff !important; border: 1px solid var(--border) !important; border-radius: 12px !important; box-shadow: 0 1px 2px rgba(20,41,44,.03) !important;
+}
+html:not(.dark) .jd-card { padding: 24px; }
+html:not(.dark) .jd-card-h h2, html:not(.dark) .mg-ph h2 { font-weight: 500; letter-spacing: .2px; }
+/* بطاقات الأرقام: تعبئة لونية هادئة بدل الحد */
+html:not(.dark) .mg-kpis .panel, html:not(.dark) .est-kpi, html:not(.dark) .mg-ov > div { background: var(--m-tint) !important; border: 0 !important; border-radius: 12px !important; box-shadow: none !important; }
+html:not(.dark) .mg-kpis b, html:not(.dark) .mg-ov b, html:not(.dark) .est-kpi b { font-weight: 500; }
+html:not(.dark) .mg-kpis span, html:not(.dark) .mg-ov span, html:not(.dark) .est-kpi span { color: var(--jd-ink2); }
+
+/* الأزرار: رئيسي مصمت، والباقي شفاف بدون إطار */
+html:not(.dark) .btn { border-radius: 32px; min-height: 40px; padding: 0 20px; font-weight: 500; box-shadow: none; }
+html:not(.dark) .btn-sm { min-height: 32px; padding: 0 14px; font-size: 13px; }
+html:not(.dark) .btn-primary { background: var(--j-deep); border-color: transparent; color: #fff; }
+html:not(.dark) .btn-primary:hover { background: var(--j-deep-2); border-color: transparent; }
+html:not(.dark) .btn-secondary { background: var(--jd-pill); border-color: transparent; color: var(--jd-ink); }
+html:not(.dark) .btn-secondary:hover { background: var(--jd-pill-h); border-color: transparent; }
+html:not(.dark) .btn-secondary.mg-del { color: #a8322a; }
+html:not(.dark) .jd-btn { font-weight: 500; min-height: 40px; }
+html:not(.dark) .jd-btn-ghost { background: var(--jd-pill); border-color: transparent; }
+html:not(.dark) .jd-btn-ghost:hover { background: var(--jd-pill-h); border-color: transparent; }
+
+/* التبويبات */
+html:not(.dark) .mg-tab { background: var(--jd-pill); color: var(--jd-ink); font-weight: 500; min-height: 40px; padding: 0 18px; }
+html:not(.dark) .mg-tab:hover:not(.active) { background: var(--jd-pill-h); }
+html:not(.dark) .mg-tab.active { background: var(--j-deep); color: #fff; }
+
+/* الجداول */
+html:not(.dark) .table-wrap { border-radius: 12px; }
+html:not(.dark) th { background: transparent; color: var(--jd-ink2); font-size: 12.5px; font-weight: 500; letter-spacing: .2px; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+html:not(.dark) td { padding: 12px 16px; border-bottom: 1px solid #eef2f3; }
+html:not(.dark) tbody tr:last-child td { border-bottom: 0; }
+html:not(.dark) tbody tr:hover td { background: #f7fafa; }
+
+/* النماذج والنوافذ */
+html:not(.dark) .form-input, html:not(.dark) .se-input, html:not(.dark) .se-textarea { border-radius: 10px; background: #fff; border-color: var(--border); }
+html:not(.dark) .form-input:focus, html:not(.dark) .se-input:focus, html:not(.dark) .se-textarea:focus { border-color: var(--j-deep); box-shadow: 0 0 0 3px rgba(23,79,85,.14); }
+html:not(.dark) .modal, html:not(.dark) .drawer { border-radius: 12px; border: 0; padding: 32px; box-shadow: 0 1px 3px rgba(20,41,44,.06), 0 24px 60px -20px rgba(14,52,56,.35); }
+html:not(.dark) .mg-sum { border-color: var(--border); border-radius: 12px; background: var(--m-tint); }
+
+@media (max-width: 768px) {
+  html:not(.dark) .jn-head { margin-bottom: 12px; }
+  html:not(.dark) .modal { padding: 20px; }
+  html:not(.dark) .jd-card { padding: 16px; }
+}
 </style>
 </head>
 <body>
