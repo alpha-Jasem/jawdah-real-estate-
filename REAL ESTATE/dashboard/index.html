@@ -1370,6 +1370,53 @@ th { background: transparent; font-weight: 500; }
 .mg-ov span { font-size: 12px; color: #6b7680; }
 @media (max-width: 768px) { .mg-ov { grid-template-columns: 1fr; } .mg-row-actions { flex-wrap: wrap; } .mg-tab { flex: 1 1 auto; justify-content: center; } }
 @media print { #page-mgmt .mg-actions, #page-mgmt .mg-tabs { display: none !important; } }
+
+/* ══ ACCESSIBILITY + PREMIUM FEEL ══ */
+:focus-visible { outline: 2px solid #2A8A94 !important; outline-offset: 2px; border-radius: 6px; }
+button, summary, select, [role="button"], label[for], a[href], .overlay [onclick] { cursor: pointer; }
+button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
+[role="button"][tabindex] { -webkit-tap-highlight-color: transparent; }
+
+/* ضغط الأزرار: ارتفاع خفيف عند المرور، ثم انضغاط ناعم + موجة ضوء عند اللمس */
+.btn, .jd-btn, .jd-go, .jd-act, .jn-pill, .jn-ico, .nav-item {
+  transition: transform .22s cubic-bezier(.2,.8,.2,1), box-shadow .22s ease, background-color .2s ease, border-color .2s ease, color .2s ease, filter .2s ease;
+  will-change: transform;
+}
+.btn, .jd-btn, .jd-go { position: relative; overflow: hidden; isolation: isolate; }
+.btn:hover:not(:disabled), .jd-btn:hover, .jd-go:hover { transform: translateY(-1px); box-shadow: 0 6px 16px -6px rgba(14,52,56,.35); }
+.btn-primary:hover:not(:disabled) { box-shadow: 0 8px 20px -6px rgba(14,52,56,.5); filter: brightness(1.06); }
+.btn:active:not(:disabled), .jd-btn:active, .jd-go:active, .jd-act:active, .jn-pill:active, .jn-ico:active, .nav-item:active {
+  transform: translateY(0) scale(.965); box-shadow: 0 1px 3px rgba(14,52,56,.25) inset; transition-duration: .08s; filter: brightness(.96);
+}
+.jd-rip {
+  position: absolute; border-radius: 50%; pointer-events: none; z-index: 0;
+  background: radial-gradient(circle, rgba(255,255,255,.55) 0%, rgba(255,255,255,0) 70%);
+  transform: scale(0); opacity: .9; animation: jdRip .6s cubic-bezier(.2,.7,.2,1) forwards;
+}
+.btn-secondary .jd-rip, .jd-go .jd-rip { background: radial-gradient(circle, rgba(42,138,148,.28) 0%, rgba(42,138,148,0) 70%); }
+@keyframes jdRip { to { transform: scale(1); opacity: 0; } }
+
+/* فتح الصفحة: ظهور ناعم مع صعود البطاقات بالتتابع */
+.page { transition: opacity .5s cubic-bezier(.16,1,.3,1), transform .5s cubic-bezier(.16,1,.3,1); transform: translateY(16px) scale(.995); }
+.page.active.visible { transform: none; }
+@keyframes jdRise { from { opacity: 0; transform: translateY(18px) scale(.985); } to { opacity: 1; transform: none; } }
+.page.active.visible .jd-card, .page.active.visible .panel, .page.active.visible .mg-kpi, .page.active.visible .mg-panel, .page.active.visible .est-kpi {
+  animation: jdRise .6s cubic-bezier(.16,1,.3,1) backwards;
+}
+.page.active.visible :is(.jd-card, .panel, .mg-kpi, .mg-panel, .est-kpi):nth-child(1) { animation-delay: .04s; }
+.page.active.visible :is(.jd-card, .panel, .mg-kpi, .mg-panel, .est-kpi):nth-child(2) { animation-delay: .1s; }
+.page.active.visible :is(.jd-card, .panel, .mg-kpi, .mg-panel, .est-kpi):nth-child(3) { animation-delay: .16s; }
+.page.active.visible :is(.jd-card, .panel, .mg-kpi, .mg-panel, .est-kpi):nth-child(4) { animation-delay: .22s; }
+.page.active.visible :is(.jd-card, .panel, .mg-kpi, .mg-panel, .est-kpi):nth-child(n+5) { animation-delay: .28s; }
+
+/* النوافذ المنبثقة */
+@keyframes jdPop { from { opacity: 0; transform: translateY(14px) scale(.96); } to { opacity: 1; transform: none; } }
+.overlay.open .modal { animation: jdPop .3s cubic-bezier(.16,1,.3,1); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+  .page { transform: none !important; }
+}
 </style>
 </head>
 <body>
@@ -4031,7 +4078,7 @@ function renderProjects(filter='all', cat='all') {
   grid.innerHTML = data.map(p => `
     <div class="project-card" data-id="${p.id}">
       <div class="project-card-img" style="${p.image_url?'':'background:linear-gradient(135deg,#1a4040,#0f2a2a)'}">
-        ${p.image_url?`<img src="${p.image_url}" style="width:100%;height:100%;object-fit:cover;display:block" loading="lazy">`:''}
+        ${p.image_url?`<img alt="صورة العقار" src="${p.image_url}" style="width:100%;height:100%;object-fit:cover;display:block" loading="lazy">`:''}
         <div style="position:absolute;top:10px;right:10px">
           <span class="badge ${p.status==='published'?'badge-green':'badge-amber'}">
             ${p.status==='published'?'منشور':'مسودة'}
@@ -4086,7 +4133,7 @@ function editProject(id) {
   if (mediaGrid) {
     mediaGrid.innerHTML = p.image_url
       ? `<div style="position:relative;display:inline-block">
-           <img src="${p.image_url}" style="width:80px;height:60px;object-fit:cover;border-radius:6px;border:2px solid var(--brand-teal-700)">
+           <img alt="صورة العقار" src="${p.image_url}" style="width:80px;height:60px;object-fit:cover;border-radius:6px;border:2px solid var(--brand-teal-700)">
            <div style="font-size:10px;color:var(--fg-muted);margin-top:4px;text-align:right">الصورة الحالية</div>
          </div>`
       : '';
@@ -5342,7 +5389,7 @@ async function loadLogoSetting() {
   const { data } = await sb.from('site_settings').select('value').eq('key', 'dashboard_logo_url').single();
   if (data?.value) {
     const wrap = document.getElementById('set-logo-wrap');
-    if (wrap) wrap.innerHTML = `<img src="${data.value}" style="max-width:100%;max-height:100%;object-fit:contain;padding:8px">`;
+    if (wrap) wrap.innerHTML = `<img alt="معاينة الصورة" src="${data.value}" style="max-width:100%;max-height:100%;object-fit:contain;padding:8px">`;
     const urlEl = document.getElementById('set-logo-url');
     if (urlEl) urlEl.value = data.value;
   }
@@ -5351,7 +5398,7 @@ async function setLogoSave(url) {
   const { error } = await sb.from('site_settings').upsert({ key: 'dashboard_logo_url', value: url }, { onConflict: 'key' });
   if (error) { showToast('خطأ في الحفظ', 'error'); return; }
   const wrap = document.getElementById('set-logo-wrap');
-  if (wrap) wrap.innerHTML = `<img src="${url}" style="max-width:100%;max-height:100%;object-fit:contain;padding:8px">`;
+  if (wrap) wrap.innerHTML = `<img alt="معاينة الصورة" src="${url}" style="max-width:100%;max-height:100%;object-fit:contain;padding:8px">`;
   const urlEl = document.getElementById('set-logo-url');
   if (urlEl) urlEl.value = url;
   const dashLogo = document.getElementById('dashboard-logo-img');
@@ -6230,7 +6277,7 @@ function seRenderProjects(filter) {
   grid.innerHTML = data.map(p => `
     <div class="project-card" data-id="${p.id}" style="flex:0 0 calc(33% - 7px);max-width:calc(33% - 7px)">
       <div class="project-card-img" style="height:110px;position:relative">
-        ${p.image_url ? `<img src="${p.image_url}" loading="lazy" style="width:100%;height:100%;object-fit:cover">` : ''}
+        ${p.image_url ? `<img alt="صورة العقار" src="${p.image_url}" loading="lazy" style="width:100%;height:100%;object-fit:cover">` : ''}
         <div style="position:absolute;top:8px;right:8px">
           <span style="display:inline-block;font-size:12px;font-weight:700;padding:4px 10px;border-radius:8px;${p.status==='published'?'background:#dcfce7;color:#15803d;border:2px solid #16a34a':'background:#fff7ed;color:#c2410c;border:2px solid #ea580c'}">${p.status==='published'?'منشور':'مسودة'}</span>
         </div>
@@ -6468,7 +6515,7 @@ function seRenderPartners() {
           style="height:60px;border:1.5px dashed var(--border);border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;background:var(--bg-subtle);transition:border-color .15s"
           onmouseenter="this.style.borderColor='var(--brand-teal-400)'" onmouseleave="this.style.borderColor='var(--border)'">
           ${hasImg
-            ? `<img src="${hasImg}" style="max-width:100%;max-height:100%;object-fit:contain;padding:4px">`
+            ? `<img alt="معاينة الصورة" src="${hasImg}" style="max-width:100%;max-height:100%;object-fit:contain;padding:4px">`
             : `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="opacity:.35"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>`
           }
         </div>
@@ -6682,7 +6729,7 @@ function seRenderImg(wrapId, url, minW) {
       ? `<span class="se-badge-ok">✓ الأبعاد ممتازة · ${w}×${h}</span>`
       : `<span class="se-badge-warn">⚠ صغيرة — يُفضّل ${minW}px+ · حالياً ${w}×${h}</span>`;
     wrap.innerHTML = `
-      <img src="${url}" class="se-img-preview" onclick="document.getElementById('file-${wrapId.replace('wrap-','')}')?.click()">
+      <img alt="معاينة الصورة" src="${url}" class="se-img-preview" onclick="document.getElementById('file-${wrapId.replace('wrap-','')}')?.click()">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-top:5px">
         ${badge}
         <button class="btn btn-ghost btn-sm" onclick="seClearImg('${wrapId}')">تغيير</button>
@@ -6723,7 +6770,7 @@ async function seUpload(key, input) {
     if (key.startsWith('partner_logo_')) {
       SE[key] = publicUrl;
       const wrap = document.getElementById('wrap-' + key);
-      if (wrap) wrap.innerHTML = `<img src="${publicUrl}" style="max-width:100%;max-height:100%;object-fit:contain;padding:4px">`;
+      if (wrap) wrap.innerHTML = `<img alt="معاينة الصورة" src="${publicUrl}" style="max-width:100%;max-height:100%;object-fit:contain;padding:4px">`;
     } else {
       seRenderImg('wrap-' + key, publicUrl, minWMap[key] || 0);
     }
@@ -6797,6 +6844,82 @@ function seRefreshPreview() {
     </div>
   </div>
 </div>
+
+<script>
+/* إمكانية الوصول + لمسة الضغط */
+(function () {
+  var NATIVE = /^(A|BUTTON|INPUT|SELECT|TEXTAREA|SUMMARY|LABEL|OPTION)$/;
+  var ICONS = {
+    'trash-2': 'حذف', trash: 'حذف', pencil: 'تعديل', 'pen-line': 'تعديل', edit: 'تعديل', 'square-pen': 'تعديل',
+    x: 'إغلاق', plus: 'إضافة', eye: 'عرض', search: 'بحث', menu: 'القائمة', download: 'تنزيل', upload: 'رفع',
+    phone: 'اتصال', 'message-circle': 'محادثة', send: 'إرسال', check: 'تأكيد', copy: 'نسخ', printer: 'طباعة',
+    'chevron-down': 'توسيع', 'chevron-up': 'طي', 'chevron-left': 'السابق', 'chevron-right': 'التالي',
+    'more-horizontal': 'المزيد', 'more-vertical': 'المزيد', settings: 'الإعدادات', bell: 'التنبيهات',
+    'log-out': 'تسجيل الخروج', 'refresh-cw': 'تحديث', 'external-link': 'فتح في تبويب جديد', 'rotate-ccw': 'تراجع'
+  };
+  function iconName(el) {
+    var n = el.querySelector('[data-lucide]');
+    if (n) return n.getAttribute('data-lucide');
+    var s = el.querySelector('svg[class*="lucide-"]');
+    if (s) { var m = /lucide-([a-z0-9-]+)/.exec(s.getAttribute('class') || ''); if (m) return m[1]; }
+    return '';
+  }
+  function fix(root) {
+    root = root || document;
+    var q = function (sel) { return root.querySelectorAll ? root.querySelectorAll(sel) : []; };
+    // أسماء للأزرار التي بلا نص
+    q('button, a[href], [role="button"], summary').forEach(function (el) {
+      if (el.hasAttribute('aria-label') || el.hasAttribute('aria-labelledby')) return;
+      if ((el.textContent || '').trim()) return;
+      if (el.querySelector('img[alt]:not([alt=""])')) return;
+      var name = el.getAttribute('title') || ICONS[iconName(el)] || 'إجراء';
+      el.setAttribute('aria-label', name);
+    });
+    q('svg:not([aria-hidden])').forEach(function (s) { s.setAttribute('aria-hidden', 'true'); });
+    q('img:not([alt])').forEach(function (i) { i.setAttribute('alt', ''); });
+    // عناصر قابلة للضغط ليست أزراراً حقيقية: اجعلها قابلة للوصول بالكيبورد
+    q('[onclick]').forEach(function (el) {
+      if (NATIVE.test(el.tagName) || el.hasAttribute('tabindex')) return;
+      if (el.classList.contains('overlay') || el.classList.contains('modal')) return;
+      if (el.querySelector('button, a[href], input, select, textarea, [onclick]')) return;
+      el.setAttribute('tabindex', '0');
+      if (!/^(TR|TD|TH)$/.test(el.tagName) && !el.hasAttribute('role')) el.setAttribute('role', 'button');
+    });
+  }
+  var pending = false;
+  new MutationObserver(function () {
+    if (pending) return; pending = true;
+    requestAnimationFrame(function () { pending = false; fix(document); });
+  }).observe(document.body, { childList: true, subtree: true });
+  fix(document);
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      var open = document.querySelectorAll('.overlay.open');
+      var top = open[open.length - 1];
+      if (top) { if (top.id && typeof closeModal === 'function') closeModal(top.id); else top.classList.remove('open'); }
+      return;
+    }
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var t = e.target;
+    if (!t || NATIVE.test(t.tagName) || !t.hasAttribute('onclick') || !t.hasAttribute('tabindex')) return;
+    e.preventDefault(); t.click();
+  });
+
+  // موجة الضغط
+  document.addEventListener('pointerdown', function (e) {
+    var b = e.target.closest && e.target.closest('.btn, .jd-btn, .jd-go');
+    if (!b || b.disabled) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var r = b.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2;
+    var s = document.createElement('span');
+    s.className = 'jd-rip';
+    s.style.cssText = 'width:' + d + 'px;height:' + d + 'px;left:' + (e.clientX - r.left - d / 2) + 'px;top:' + (e.clientY - r.top - d / 2) + 'px';
+    b.appendChild(s);
+    setTimeout(function () { s.remove(); }, 650);
+  }, { passive: true });
+})();
+</script>
 </body>
 </html>
 
