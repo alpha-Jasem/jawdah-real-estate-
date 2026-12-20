@@ -1329,6 +1329,47 @@ th { background: transparent; font-weight: 500; }
 }
 @media print { .jn-head, .jn-tabbar { display: none !important; } }
 @media (prefers-reduced-motion: reduce) { .jd-meter i, .jd-bar i, .jd-pc, .jd-feature-img img { transition: none; } }
+
+/* ── Management (owners / contracts / collection) ── */
+.mg-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 18px; }
+.mg-tab { border: 0; background: #e4e8ea; color: #4a5159; font: 600 14px/1 var(--font-ui, inherit); padding: 11px 18px; border-radius: 999px; cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; gap: 6px; }
+.mg-tab.active { background: #0e3438; color: #fff; }
+.mg-badge-n { background: #c0392b; color: #fff; border-radius: 999px; font-size: 11px; padding: 2px 7px; }
+.mg-sec[hidden] { display: none; }
+.mg-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.mg-kpis .panel { padding: 16px; display: flex; flex-direction: column; gap: 4px; }
+.mg-kpis b { font: 500 26px/1.2 var(--font-display); }
+.mg-kpis span { font-size: 12px; color: var(--fg-muted); }
+.mg-panel { padding: 0; overflow: hidden; margin-bottom: 16px; }
+.mg-ph { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 18px; }
+.mg-ph h2 { font: 500 18px/1.3 var(--font-display); margin: 0; }
+.mg-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.mg-tools .form-input, .mg-ph > .form-input { width: auto; min-width: 150px; }
+.mg-row-actions { white-space: nowrap; display: flex; gap: 6px; justify-content: flex-end; align-items: center; }
+.btn-sm { padding: 6px 12px; font-size: 12.5px; min-height: 34px; text-decoration: none; display: inline-flex; align-items: center; }
+.mg-del { color: #c0392b; }
+.mg-empty { text-align: center; color: var(--fg-muted); font-size: 13px; padding: 22px 12px !important; }
+.mg-sub { font-size: 12px; color: var(--fg-muted); }
+.mg-sub2 { font-size: 12.5px; color: var(--fg-muted); white-space: nowrap; }
+.mg-b { display: inline-block; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+.mg-b-green { background: #e6f5ec; color: #1b7a43; } .mg-b-red { background: #fbeaea; color: #b03030; }
+.mg-b-amber { background: #f3eddf; color: #6e5730; } .mg-b-gray { background: #f1f3f5; color: #4a5159; } .mg-b-teal { background: #eaf7f9; color: #174f55; }
+.mg-red { color: #b03030; } .mg-green { color: #1b7a43; }
+.mg-sum { margin: 0 18px 8px; border: 1px solid var(--border-strong, #e2e6ea); border-radius: 16px; padding: 4px 18px; }
+.mg-sum div { display: flex; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border, #eef0f2); font-size: 14px; }
+.mg-sum div:last-child { border: 0; }
+.mg-sum .mg-net { font-size: 17px; color: #174f55; } .mg-sum .mg-net b { font-weight: 700; }
+.mg-h3 { font: 600 14px/1.4 var(--font-ui, inherit); margin: 16px 18px 6px; }
+#mg-stmt .table-wrap { margin: 0 8px; }
+.mg-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; padding: 16px 18px; }
+.mg-actions[hidden] { display: none; }
+.mg-x { border: 0; background: none; color: #b03030; font-size: 18px; cursor: pointer; line-height: 1; padding: 0 4px; }
+.mg-ov { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.mg-ov > div { background: #f7f8f9; border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
+.mg-ov b { font: 500 24px/1.2 var(--font-display); }
+.mg-ov span { font-size: 12px; color: #6b7680; }
+@media (max-width: 768px) { .mg-ov { grid-template-columns: 1fr; } .mg-row-actions { flex-wrap: wrap; } .mg-tab { flex: 1 1 auto; justify-content: center; } }
+@media print { #page-mgmt .mg-actions, #page-mgmt .mg-tabs { display: none !important; } }
 </style>
 </head>
 <body>
@@ -1387,6 +1428,7 @@ th { background: transparent; font-weight: 500; }
         <details class="jn-more" id="jn-more">
           <summary class="jn-pill">المزيد <i data-lucide="chevron-down" width="14" height="14"></i></summary>
           <div class="jn-menu" role="menu">
+            <button type="button" class="nav-item" role="menuitem" onclick="navTo('mgmt')" data-page="mgmt"><i data-lucide="building-2" width="16" height="16"></i> الملّاك والإيجارات</button>
             <button type="button" class="nav-item" role="menuitem" onclick="navTo('leads')" data-page="leads"><i data-lucide="users" width="16" height="16"></i> العملاء <span class="jn-count" id="badge-leads" style="display:none"></span></button>
             <button type="button" class="nav-item" role="menuitem" onclick="navTo('customers')" data-page="customers"><i data-lucide="user-check" width="16" height="16"></i> عملاء موقع العقارات <span class="jn-count" id="badge-customers" style="display:none"></span></button>
             <button type="button" class="nav-item" role="menuitem" onclick="navTo('pipeline')" data-page="pipeline"><i data-lucide="kanban" width="16" height="16"></i> مراحل الصفقات</button>
@@ -1541,6 +1583,18 @@ th { background: transparent; font-weight: 500; }
           <article class="jd-card jd-leads-card">
             <div class="jd-card-h"><h2>آخر طلبات المعاينة</h2><button type="button" class="jd-link" onclick="navTo('leads')">كل العملاء</button></div>
             <div class="jd-tscroll"><table class="jd-t"><thead><tr><th>العميل</th><th>العقار</th><th class="est-hide-sm">الموعد المناسب</th><th>الحالة</th><th><span class="sr-only">تواصل</span></th></tr></thead><tbody id="est-leads"><tr><td colspan="5" class="est-empty">جارٍ التحميل…</td></tr></tbody></table></div>
+          </article>
+        </div>
+
+        <!-- row 5: rentals & collection -->
+        <div class="jd-row">
+          <article class="jd-card" style="flex:1 1 100%">
+            <div class="jd-card-h"><h2>الإيجارات والتحصيل</h2><button type="button" class="jd-link" onclick="navTo('mgmt')">فتح الملّاك والإيجارات</button></div>
+            <div class="mg-ov">
+              <div><b id="mg-ov-late">0</b><span id="mg-ov-late-s">متأخرات (ر.س)</span></div>
+              <div><b id="mg-ov-soon">0</b><span>عقد ينتهي خلال 60 يوم</span></div>
+              <div><b id="mg-ov-paid">0</b><span>محصّل هذا الشهر (ر.س)</span></div>
+            </div>
           </article>
         </div>
       </section>
@@ -1777,6 +1831,88 @@ th { background: transparent; font-weight: 500; }
           </table>
         </div>
       </div>
+    </div>
+
+    <!-- ══ PAGE: MANAGEMENT (owners / contracts / collection / statements) ══ -->
+    <div class="page" id="page-mgmt" data-screen-label="09 Management">
+      <div style="margin-bottom:18px">
+        <div class="eyebrow">إدارة الأملاك</div>
+        <h1 style="font-family:var(--font-display);font-size:32px;font-weight:500;margin-top:6px">الملّاك والإيجارات</h1>
+        <div style="font-size:13px;color:var(--fg-muted);margin-top:4px">الملّاك وعقاراتهم، عقود الإيجار، تحصيل الدفعات، وكشف الحساب الشهري</div>
+      </div>
+      <div class="mg-tabs" role="tablist">
+        <button type="button" class="mg-tab active" data-t="owners" onclick="mgTab('owners')">الملّاك والعقارات</button>
+        <button type="button" class="mg-tab" data-t="contracts" onclick="mgTab('contracts')">العقود</button>
+        <button type="button" class="mg-tab" data-t="collect" onclick="mgTab('collect')">التحصيل <span class="mg-badge-n" id="mg-late-n" style="display:none"></span></button>
+        <button type="button" class="mg-tab" data-t="stmt" onclick="mgTab('stmt')">كشف المالك</button>
+      </div>
+
+      <section class="mg-sec" id="mg-owners">
+        <div class="mg-kpis">
+          <div class="panel"><b id="mk-owners">0</b><span>مالك</span></div>
+          <div class="panel"><b id="mk-props">0</b><span>عقار مُدار</span></div>
+          <div class="panel"><b id="mk-active">0</b><span>عقد ساري</span></div>
+          <div class="panel"><b id="mk-rent">0</b><span>إيجار سنوي (ر.س)</span></div>
+        </div>
+        <div class="panel mg-panel">
+          <div class="mg-ph"><h2>الملّاك</h2><button class="btn btn-primary" onclick="openOwnerModal()">+ مالك</button></div>
+          <div class="table-wrap"><table><thead><tr><th>المالك</th><th>الجوال</th><th>أتعاب الإدارة</th><th>العقارات</th><th>العقود السارية</th><th></th></tr></thead>
+          <tbody id="mg-owners-tbody"></tbody></table></div>
+        </div>
+        <div class="panel mg-panel">
+          <div class="mg-ph"><h2>العقارات المُدارة</h2><button class="btn btn-primary" onclick="openMPropModal()">+ عقار مُدار</button></div>
+          <div class="table-wrap"><table><thead><tr><th>العقار</th><th>المالك</th><th>الحي</th><th>النوع</th><th>الوحدات</th><th>عقود سارية</th><th></th></tr></thead>
+          <tbody id="mg-props-tbody"></tbody></table></div>
+        </div>
+      </section>
+
+      <section class="mg-sec" id="mg-contracts" hidden>
+        <div class="panel mg-panel">
+          <div class="mg-ph">
+            <h2>عقود الإيجار</h2>
+            <div class="mg-tools">
+              <select class="form-input" id="mg-c-filter" onchange="renderMgContracts()"><option value="active">السارية</option><option value="soon">تنتهي خلال 60 يوم</option><option value="ended">المنتهية</option><option value="all">الكل</option></select>
+              <button class="btn btn-primary" onclick="openContractModal()">+ عقد جديد</button>
+            </div>
+          </div>
+          <div class="table-wrap"><table><thead><tr><th>العقار / الوحدة</th><th>المستأجر</th><th>مدة العقد</th><th>الإيجار السنوي</th><th>الدفع</th><th>المتبقي</th><th></th></tr></thead>
+          <tbody id="mg-contracts-tbody"></tbody></table></div>
+        </div>
+      </section>
+
+      <section class="mg-sec" id="mg-collect" hidden>
+        <div class="mg-kpis">
+          <div class="panel"><b id="mc-late" class="mg-red">0</b><span id="mc-late-s">متأخر</span></div>
+          <div class="panel"><b id="mc-month">0</b><span>مستحق هذا الشهر (ر.س)</span></div>
+          <div class="panel"><b id="mc-paid" class="mg-green">0</b><span>محصّل هذا الشهر (ر.س)</span></div>
+        </div>
+        <div class="panel mg-panel">
+          <div class="mg-ph">
+            <h2>الدفعات</h2>
+            <select class="form-input" id="mg-p-filter" onchange="renderMgPayments()"><option value="open">غير المدفوعة</option><option value="late">المتأخرة</option><option value="month">هذا الشهر</option><option value="paid">المدفوعة</option><option value="all">الكل</option></select>
+          </div>
+          <div class="table-wrap"><table><thead><tr><th>الاستحقاق</th><th>المستأجر</th><th>العقار</th><th>المبلغ</th><th>الحالة</th><th></th></tr></thead>
+          <tbody id="mg-pay-tbody"></tbody></table></div>
+        </div>
+      </section>
+
+      <section class="mg-sec" id="mg-stmt" hidden>
+        <div class="panel mg-panel">
+          <div class="mg-ph">
+            <h2>كشف حساب المالك</h2>
+            <div class="mg-tools">
+              <select class="form-input" id="mg-s-owner" onchange="renderMgStatement()"></select>
+              <input class="form-input" type="month" id="mg-s-month" onchange="renderMgStatement()">
+            </div>
+          </div>
+          <div id="mg-stmt-body"></div>
+          <div class="mg-actions" id="mg-stmt-actions" hidden>
+            <button class="btn btn-secondary" onclick="openExpenseModal()">+ مصروف صيانة</button>
+            <button class="btn btn-secondary" onclick="mgStmtWhatsApp()">إرسال للمالك واتساب</button>
+            <button class="btn btn-primary" onclick="mgStmtPrint()">طباعة / PDF</button>
+          </div>
+        </div>
+      </section>
     </div>
 
     <!-- ══ PAGE: PIPELINE ══ -->
@@ -2767,6 +2903,71 @@ th { background: transparent; font-weight: 500; }
   </div>
 </div>
 
+<div class="overlay" id="modal-owner" onclick="if(event.target===this)closeModal('modal-owner')">
+  <div class="modal" style="width:480px;max-width:94vw">
+    <div class="modal-header"><span class="modal-title" id="mo-title">مالك جديد</span><button class="icon-btn" onclick="closeModal('modal-owner')"><i data-lucide="x" width="16" height="16"></i></button></div>
+    <input type="hidden" id="mo-id">
+    <div class="form-group"><label class="form-label">اسم المالك</label><input class="form-input" id="mo-name" maxlength="120"></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">الجوال</label><input class="form-input" id="mo-phone" inputmode="tel" placeholder="05xxxxxxxx" dir="ltr"></div>
+      <div class="form-group"><label class="form-label">أتعاب الإدارة %</label><input class="form-input" id="mo-fee" type="number" min="0" max="100" step="0.1" value="0"></div>
+    </div>
+    <div class="form-group"><label class="form-label">البريد الإلكتروني (اختياري)</label><input class="form-input" id="mo-email" type="email" dir="ltr"></div>
+    <div class="form-group"><label class="form-label">ملاحظات</label><textarea class="form-input" id="mo-notes"></textarea></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px"><button class="btn btn-secondary" onclick="closeModal('modal-owner')">إلغاء</button><button class="btn btn-primary" id="mo-save" onclick="saveOwner()">حفظ</button></div>
+  </div>
+</div>
+<div class="overlay" id="modal-mprop" onclick="if(event.target===this)closeModal('modal-mprop')">
+  <div class="modal" style="width:480px;max-width:94vw">
+    <div class="modal-header"><span class="modal-title" id="mp-title">عقار مُدار</span><button class="icon-btn" onclick="closeModal('modal-mprop')"><i data-lucide="x" width="16" height="16"></i></button></div>
+    <input type="hidden" id="mp-id">
+    <div class="form-group"><label class="form-label">المالك</label><select class="form-input" id="mp-owner"></select></div>
+    <div class="form-group"><label class="form-label">اسم العقار</label><input class="form-input" id="mp-name" maxlength="120" placeholder="عمارة الصفا"></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">الحي</label><input class="form-input" id="mp-district" maxlength="80"></div>
+      <div class="form-group"><label class="form-label">النوع</label><select class="form-input" id="mp-type"><option value="building">عمارة</option><option value="compound">مجمع</option><option value="shops">محلات</option><option value="offices">مكاتب</option><option value="villa">فيلا</option><option value="apartment">شقة</option></select></div>
+    </div>
+    <div class="form-group"><label class="form-label">عدد الوحدات</label><input class="form-input" id="mp-units" type="number" min="0" value="1"></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px"><button class="btn btn-secondary" onclick="closeModal('modal-mprop')">إلغاء</button><button class="btn btn-primary" id="mp-save" onclick="saveMProp()">حفظ</button></div>
+  </div>
+</div>
+<div class="overlay" id="modal-contract" onclick="if(event.target===this)closeModal('modal-contract')">
+  <div class="modal" style="width:540px;max-width:94vw">
+    <div class="modal-header"><span class="modal-title">عقد إيجار جديد</span><button class="icon-btn" onclick="closeModal('modal-contract')"><i data-lucide="x" width="16" height="16"></i></button></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">العقار</label><select class="form-input" id="mc-prop"></select></div>
+      <div class="form-group"><label class="form-label">الوحدة (اختياري)</label><input class="form-input" id="mc-unit" maxlength="40" placeholder="شقة 3"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">اسم المستأجر</label><input class="form-input" id="mc-tenant" maxlength="120"></div>
+      <div class="form-group"><label class="form-label">جوال المستأجر</label><input class="form-input" id="mc-phone" inputmode="tel" dir="ltr" placeholder="05xxxxxxxx"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">بداية العقد</label><input class="form-input" id="mc-start" type="date"></div>
+      <div class="form-group"><label class="form-label">نهاية العقد</label><input class="form-input" id="mc-end" type="date"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">الإيجار السنوي (ر.س)</label><input class="form-input" id="mc-rent" type="number" min="0" step="0.01"></div>
+      <div class="form-group"><label class="form-label">خطة الدفع</label><select class="form-input" id="mc-plan"><option value="annual">سنوي</option><option value="semiannual">نصف سنوي</option><option value="quarterly">ربع سنوي</option><option value="monthly">شهري</option></select></div>
+    </div>
+    <div class="form-group"><label class="form-label">رقم العقد في إيجار (اختياري)</label><input class="form-input" id="mc-ejar" maxlength="40" dir="ltr"></div>
+    <div id="mc-preview" style="font-size:12.5px;color:var(--fg-muted);margin-bottom:14px"></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px"><button class="btn btn-secondary" onclick="closeModal('modal-contract')">إلغاء</button><button class="btn btn-primary" id="mc-save" onclick="saveContract()">حفظ وإنشاء الدفعات</button></div>
+  </div>
+</div>
+<div class="overlay" id="modal-expense" onclick="if(event.target===this)closeModal('modal-expense')">
+  <div class="modal" style="width:440px;max-width:94vw">
+    <div class="modal-header"><span class="modal-title">مصروف صيانة</span><button class="icon-btn" onclick="closeModal('modal-expense')"><i data-lucide="x" width="16" height="16"></i></button></div>
+    <div class="form-group"><label class="form-label">العقار</label><select class="form-input" id="me-prop"></select></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">التاريخ</label><input class="form-input" id="me-date" type="date"></div>
+      <div class="form-group"><label class="form-label">المبلغ (ر.س)</label><input class="form-input" id="me-amount" type="number" min="0" step="0.01"></div>
+    </div>
+    <div class="form-group"><label class="form-label">البيان</label><input class="form-input" id="me-desc" maxlength="200" placeholder="صيانة مكيفات"></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px"><button class="btn btn-secondary" onclick="closeModal('modal-expense')">إلغاء</button><button class="btn btn-primary" id="me-save" onclick="saveExpense()">حفظ</button></div>
+  </div>
+</div>
+
 <!-- Bulk Import Modal -->
 <div class="overlay" id="modal-bulk-import">
   <div class="modal" style="max-width:560px">
@@ -2886,6 +3087,7 @@ async function loadAllData() {
     }
   });
   loadMonthlyTarget();
+  loadMgmt();
   await Promise.all([
     loadProjects(),
     loadProperties(),
@@ -3247,6 +3449,7 @@ function navTo(page) {
   }
   if (page === 'calendar') renderCalendar();
   if (page === 'customers') loadCustomers();
+  if (page === 'mgmt') loadMgmt();
   if (page === 'settings') { loadActivityLog(); loadLogoSetting(); loadMonthlyTarget(); }
   if (page === 'site-editor') loadSiteEditor();
 }
@@ -4589,6 +4792,365 @@ async function loadNotifications() {
 
 // ── Settings — Logo ─────────────────────────────────────
 // ═══ هدف الشهر (أُجّرت أو بيعت) — site_settings.monthly_close_target ═══
+// ═══════════════════════════════════════════════════════
+// MANAGEMENT: owners, contracts, collection, statements
+// ═══════════════════════════════════════════════════════
+let OWNERS = [], MPROPS = [], CONTRACTS = [], PAYMENTS = [], EXPENSES = [], MG_READY = false;
+const MG_PLAN = { annual: ['سنوي', 12], semiannual: ['نصف سنوي', 6], quarterly: ['ربع سنوي', 3], monthly: ['شهري', 1] };
+const MG_KIND = { building: 'عمارة', compound: 'مجمع', shops: 'محلات', offices: 'مكاتب', villa: 'فيلا', apartment: 'شقة' };
+const mgFmt = n => Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
+const mgYmd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const mgToday = () => mgYmd(new Date());
+const mgParse = s => { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, m - 1, d); };
+function mgAddMonths(s, k) {
+  const [y, m, d] = s.split('-').map(Number);
+  const last = new Date(y, m - 1 + k + 1, 0).getDate();
+  return mgYmd(new Date(y, m - 1 + k, Math.min(d, last)));
+}
+function mgAddDays(s, k) { const t = mgParse(s); t.setDate(t.getDate() + k); return mgYmd(t); }
+const mgDaysTo = s => Math.round((mgParse(s) - mgParse(mgToday())) / 864e5);
+const mgOwner = id => OWNERS.find(o => o.id === id);
+const mgProp = id => MPROPS.find(p => p.id === id);
+const mgContract = id => CONTRACTS.find(c => c.id === id);
+const mgEsc = escH;
+
+async function loadMgmt() {
+  try {
+    const q = t => sb.from(t).select('*');
+    const [o, p, c, pay, e] = await Promise.all([q('owners').order('name'), q('managed_properties').order('name'), q('contracts').order('end_date'), q('payments').order('due_date'), q('expenses').order('expense_date', { ascending: false })]);
+    const err = o.error || p.error || c.error || pay.error || e.error;
+    if (err) throw err;
+    OWNERS = o.data || []; MPROPS = p.data || []; CONTRACTS = c.data || []; PAYMENTS = pay.data || []; EXPENSES = e.data || [];
+    MG_READY = true;
+  } catch (err) {
+    console.warn('loadMgmt', err);
+    if (document.getElementById('page-mgmt')?.classList.contains('active')) showToast('تعذّر تحميل بيانات الإدارة', 'error');
+    return;
+  }
+  renderMgmt();
+  renderMgOverview();
+}
+
+function mgTab(t) {
+  document.querySelectorAll('.mg-tab').forEach(b => b.classList.toggle('active', b.dataset.t === t));
+  document.querySelectorAll('.mg-sec').forEach(s => { s.hidden = s.id !== 'mg-' + t; });
+  if (t === 'stmt') renderMgStatement();
+}
+
+function renderMgmt() {
+  renderMgOwners(); renderMgContracts(); renderMgPayments(); fillStmtOwners();
+  const late = PAYMENTS.filter(p => p.status === 'due' && p.due_date < mgToday()).length;
+  const b = document.getElementById('mg-late-n');
+  if (b) { b.textContent = late; b.style.display = late ? '' : 'none'; }
+  if (!document.getElementById('mg-stmt').hidden) renderMgStatement();
+}
+
+function mgActive() { return CONTRACTS.filter(c => c.status === 'active'); }
+
+function renderMgOwners() {
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  const act = mgActive();
+  set('mk-owners', OWNERS.length); set('mk-props', MPROPS.length); set('mk-active', act.length);
+  set('mk-rent', mgFmt(act.reduce((s, c) => s + Number(c.annual_rent), 0)));
+  const ot = document.getElementById('mg-owners-tbody');
+  ot.innerHTML = OWNERS.length ? OWNERS.map(o => {
+    const props = MPROPS.filter(p => p.owner_id === o.id);
+    const n = act.filter(c => props.some(p => p.id === c.property_id)).length;
+    return `<tr><td><b>${mgEsc(o.name)}</b></td><td dir="ltr" style="text-align:right">${mgEsc(o.phone || '—')}</td><td>${mgFmt(o.fee_pct)}%</td><td>${props.length}</td><td>${n}</td>
+      <td class="mg-row-actions"><button class="btn btn-secondary btn-sm" onclick="openOwnerModal('${o.id}')">تعديل</button><button class="btn btn-secondary btn-sm mg-del" onclick="deleteOwner('${o.id}')">حذف</button></td></tr>`;
+  }).join('') : '<tr><td colspan="6" class="mg-empty">ما فيه ملّاك بعد. اضغط «+ مالك» وابدأ.</td></tr>';
+  const pt = document.getElementById('mg-props-tbody');
+  pt.innerHTML = MPROPS.length ? MPROPS.map(p => {
+    const o = mgOwner(p.owner_id);
+    const n = act.filter(c => c.property_id === p.id).length;
+    return `<tr><td><b>${mgEsc(p.name)}</b></td><td>${mgEsc(o ? o.name : '—')}</td><td>${mgEsc(p.district || '—')}</td><td>${mgEsc(MG_KIND[p.property_type] || p.property_type || '—')}</td><td>${p.units ?? '—'}</td><td>${n}</td>
+      <td class="mg-row-actions"><button class="btn btn-secondary btn-sm" onclick="openMPropModal('${p.id}')">تعديل</button><button class="btn btn-secondary btn-sm mg-del" onclick="deleteMProp('${p.id}')">حذف</button></td></tr>`;
+  }).join('') : '<tr><td colspan="7" class="mg-empty">أضف مالكاً أولاً ثم عقاره المُدار.</td></tr>';
+}
+
+// ── owners ──
+function openOwnerModal(id) {
+  const o = id ? mgOwner(id) : null;
+  document.getElementById('mo-title').textContent = o ? 'تعديل المالك' : 'مالك جديد';
+  document.getElementById('mo-id').value = o ? o.id : '';
+  document.getElementById('mo-name').value = o?.name || '';
+  document.getElementById('mo-phone').value = o?.phone || '';
+  document.getElementById('mo-email').value = o?.email || '';
+  document.getElementById('mo-fee').value = o ? o.fee_pct : 0;
+  document.getElementById('mo-notes').value = o?.notes || '';
+  openModal('modal-owner');
+}
+async function saveOwner() {
+  const id = document.getElementById('mo-id').value;
+  const name = document.getElementById('mo-name').value.trim();
+  const fee = Number(document.getElementById('mo-fee').value);
+  if (!name) return showToast('اكتب اسم المالك', 'error');
+  if (!(fee >= 0 && fee <= 100)) return showToast('نسبة الأتعاب بين 0 و 100', 'error');
+  const row = { name, phone: document.getElementById('mo-phone').value.trim() || null, email: document.getElementById('mo-email').value.trim() || null, fee_pct: fee, notes: document.getElementById('mo-notes').value.trim() || null, updated_at: new Date().toISOString() };
+  const btn = document.getElementById('mo-save'); btn.disabled = true;
+  const { error } = id ? await sb.from('owners').update(row).eq('id', id) : await sb.from('owners').insert(row);
+  btn.disabled = false;
+  if (error) return showToast('تعذّر الحفظ: ' + error.message, 'error');
+  closeModal('modal-owner'); showToast('تم حفظ المالك ✓', 'success'); loadMgmt();
+}
+async function deleteOwner(id) {
+  const o = mgOwner(id); if (!o) return;
+  const props = MPROPS.filter(p => p.owner_id === id);
+  const cs = CONTRACTS.filter(c => props.some(p => p.id === c.property_id));
+  if (!confirm(`حذف المالك «${o.name}» سيحذف أيضاً ${props.length} عقار و ${cs.length} عقد وكل دفعاتها ومصاريفها نهائياً. متأكد؟`)) return;
+  const { error } = await sb.from('owners').delete().eq('id', id);
+  if (error) return showToast('تعذّر الحذف: ' + error.message, 'error');
+  showToast('تم حذف المالك', 'success'); loadMgmt();
+}
+
+// ── managed properties ──
+function mgOwnerOptions(sel) { return OWNERS.map(o => `<option value="${o.id}"${o.id === sel ? ' selected' : ''}>${mgEsc(o.name)}</option>`).join(''); }
+function mgPropOptions(sel) { return MPROPS.map(p => `<option value="${p.id}"${p.id === sel ? ' selected' : ''}>${mgEsc(p.name)} — ${mgEsc(mgOwner(p.owner_id)?.name || '')}</option>`).join(''); }
+function openMPropModal(id) {
+  if (!OWNERS.length) return showToast('أضف مالكاً أولاً', 'error');
+  const p = id ? mgProp(id) : null;
+  document.getElementById('mp-title').textContent = p ? 'تعديل العقار' : 'عقار مُدار جديد';
+  document.getElementById('mp-id').value = p ? p.id : '';
+  document.getElementById('mp-owner').innerHTML = mgOwnerOptions(p?.owner_id);
+  document.getElementById('mp-name').value = p?.name || '';
+  document.getElementById('mp-district').value = p?.district || '';
+  document.getElementById('mp-type').value = p?.property_type || 'building';
+  document.getElementById('mp-units').value = p?.units ?? 1;
+  openModal('modal-mprop');
+}
+async function saveMProp() {
+  const id = document.getElementById('mp-id').value;
+  const name = document.getElementById('mp-name').value.trim();
+  if (!name) return showToast('اكتب اسم العقار', 'error');
+  const row = { owner_id: document.getElementById('mp-owner').value, name, district: document.getElementById('mp-district').value.trim() || null, property_type: document.getElementById('mp-type').value, units: Math.max(0, parseInt(document.getElementById('mp-units').value) || 0) };
+  const btn = document.getElementById('mp-save'); btn.disabled = true;
+  const { error } = id ? await sb.from('managed_properties').update(row).eq('id', id) : await sb.from('managed_properties').insert(row);
+  btn.disabled = false;
+  if (error) return showToast('تعذّر الحفظ: ' + error.message, 'error');
+  closeModal('modal-mprop'); showToast('تم حفظ العقار ✓', 'success'); loadMgmt();
+}
+async function deleteMProp(id) {
+  const p = mgProp(id); if (!p) return;
+  const n = CONTRACTS.filter(c => c.property_id === id).length;
+  if (!confirm(`حذف العقار «${p.name}» سيحذف ${n} عقد وكل دفعاتها ومصاريفها نهائياً. متأكد؟`)) return;
+  const { error } = await sb.from('managed_properties').delete().eq('id', id);
+  if (error) return showToast('تعذّر الحذف: ' + error.message, 'error');
+  showToast('تم حذف العقار', 'success'); loadMgmt();
+}
+
+// ── contracts ──
+function mgSchedule(start, end, plan, annual) {
+  const endEx = mgAddDays(end, 1);
+  let term = 0; while (mgAddMonths(start, term + 1) <= endEx) term++;
+  if (term < 1) term = 1;
+  const m = Math.min(MG_PLAN[plan][1], term);
+  const list = [];
+  for (let i = 0; i * m < term; i++) {
+    const cover = Math.min(m, term - i * m);
+    list.push({ due_date: mgAddMonths(start, i * m), amount: Math.round(annual * cover / 12 * 100) / 100 });
+  }
+  const total = Math.round(annual * term / 12 * 100) / 100;
+  const diff = Math.round((total - list.reduce((s, x) => s + x.amount, 0)) * 100) / 100;
+  if (list.length) list[list.length - 1].amount = Math.round((list[list.length - 1].amount + diff) * 100) / 100;
+  return { list, term, total };
+}
+function mgContractPreview() {
+  const s = document.getElementById('mc-start').value, e = document.getElementById('mc-end').value, r = Number(document.getElementById('mc-rent').value), plan = document.getElementById('mc-plan').value;
+  const el = document.getElementById('mc-preview');
+  if (!s || !e || !(r > 0) || e <= s) { el.textContent = ''; return; }
+  const { list, term, total } = mgSchedule(s, e, plan, r);
+  el.textContent = `مدة العقد ${term} شهر · ${list.length} دفعة · إجمالي ${mgFmt(total)} ر.س`;
+}
+function openContractModal() {
+  if (!MPROPS.length) return showToast('أضف عقاراً مُداراً أولاً', 'error');
+  document.getElementById('mc-prop').innerHTML = mgPropOptions();
+  ['mc-unit', 'mc-tenant', 'mc-phone', 'mc-rent', 'mc-ejar'].forEach(i => { document.getElementById(i).value = ''; });
+  const t = mgToday();
+  document.getElementById('mc-start').value = t;
+  document.getElementById('mc-end').value = mgAddDays(mgAddMonths(t, 12), -1);
+  document.getElementById('mc-plan').value = 'annual';
+  ['mc-start', 'mc-end', 'mc-rent', 'mc-plan'].forEach(i => { const el = document.getElementById(i); el.oninput = el.onchange = mgContractPreview; });
+  mgContractPreview(); openModal('modal-contract');
+}
+async function saveContract() {
+  const g = i => document.getElementById(i).value.trim();
+  const tenant = g('mc-tenant'), start = g('mc-start'), end = g('mc-end'), rent = Number(g('mc-rent')), plan = g('mc-plan');
+  if (!tenant) return showToast('اكتب اسم المستأجر', 'error');
+  if (!start || !end || end <= start) return showToast('تأكد من تاريخ البداية والنهاية', 'error');
+  if (!(rent > 0)) return showToast('اكتب قيمة الإيجار السنوي', 'error');
+  const btn = document.getElementById('mc-save'); btn.disabled = true; btn.textContent = 'جارٍ الحفظ…';
+  const done = () => { btn.disabled = false; btn.textContent = 'حفظ وإنشاء الدفعات'; };
+  const { data: c, error } = await sb.from('contracts').insert({ property_id: g('mc-prop'), unit_label: g('mc-unit') || null, tenant_name: tenant, tenant_phone: g('mc-phone') || null, start_date: start, end_date: end, annual_rent: rent, payment_plan: plan, ejar_no: g('mc-ejar') || null }).select().single();
+  if (error) { done(); return showToast('تعذّر حفظ العقد: ' + error.message, 'error'); }
+  const { list } = mgSchedule(start, end, plan, rent);
+  const { error: e2 } = await sb.from('payments').insert(list.map(x => ({ ...x, contract_id: c.id })));
+  done();
+  if (e2) { await sb.from('contracts').delete().eq('id', c.id); return showToast('تعذّر إنشاء الدفعات، لم يُحفظ العقد: ' + e2.message, 'error'); }
+  closeModal('modal-contract'); showToast(`تم حفظ العقد وإنشاء ${list.length} دفعة ✓`, 'success'); loadMgmt();
+}
+function renderMgContracts() {
+  const f = document.getElementById('mg-c-filter')?.value || 'active';
+  const rows = CONTRACTS.filter(c => f === 'all' ? true : f === 'ended' ? c.status !== 'active' : f === 'soon' ? c.status === 'active' && mgDaysTo(c.end_date) <= 60 : c.status === 'active');
+  document.getElementById('mg-contracts-tbody').innerHTML = rows.length ? rows.map(c => {
+    const p = mgProp(c.property_id), d = mgDaysTo(c.end_date);
+    const left = c.status !== 'active' ? `<span class="mg-b mg-b-gray">${c.status === 'ended' ? 'منتهي' : 'ملغي'}</span>` : d < 0 ? `<span class="mg-b mg-b-red">انتهى منذ ${-d} يوم</span>` : `<span class="mg-b ${d <= 60 ? 'mg-b-amber' : 'mg-b-teal'}">${d} يوم</span>`;
+    const act = c.status === 'active' ? `<button class="btn btn-secondary btn-sm" onclick="endContract('${c.id}')">إنهاء</button>` : '';
+    return `<tr><td><b>${mgEsc(p?.name || '—')}</b>${c.unit_label ? `<div class="mg-sub">${mgEsc(c.unit_label)}</div>` : ''}</td>
+      <td>${mgEsc(c.tenant_name)}${c.tenant_phone ? `<div class="mg-sub" dir="ltr" style="text-align:right">${mgEsc(c.tenant_phone)}</div>` : ''}</td>
+      <td class="mg-sub2"><bdi>${mgEsc(c.start_date)}</bdi> ← <bdi>${mgEsc(c.end_date)}</bdi></td><td>${mgFmt(c.annual_rent)}</td><td>${mgEsc(MG_PLAN[c.payment_plan]?.[0] || '')}</td><td>${left}</td>
+      <td class="mg-row-actions">${act}<button class="btn btn-secondary btn-sm mg-del" onclick="deleteContract('${c.id}')">حذف</button></td></tr>`;
+  }).join('') : '<tr><td colspan="7" class="mg-empty">لا توجد عقود في هذا العرض.</td></tr>';
+}
+async function endContract(id) {
+  if (!confirm('إنهاء العقد؟ الدفعات غير المسددة تبقى ظاهرة في التحصيل.')) return;
+  const { error } = await sb.from('contracts').update({ status: 'ended' }).eq('id', id);
+  if (error) return showToast('تعذّر التحديث: ' + error.message, 'error');
+  showToast('تم إنهاء العقد', 'success'); loadMgmt();
+}
+async function deleteContract(id) {
+  const n = PAYMENTS.filter(p => p.contract_id === id).length;
+  if (!confirm(`حذف العقد سيحذف ${n} دفعة نهائياً (بما فيها المدفوعة). متأكد؟`)) return;
+  const { error } = await sb.from('contracts').delete().eq('id', id);
+  if (error) return showToast('تعذّر الحذف: ' + error.message, 'error');
+  showToast('تم حذف العقد', 'success'); loadMgmt();
+}
+
+// ── collection ──
+function mgPayState(p) {
+  if (p.status === 'paid') return 'paid';
+  if (p.due_date < mgToday()) return 'late';
+  return p.due_date.slice(0, 7) === mgToday().slice(0, 7) ? 'month' : 'upcoming';
+}
+function renderMgPayments() {
+  const f = document.getElementById('mg-p-filter')?.value || 'open';
+  const ym = mgToday().slice(0, 7);
+  const sum = a => a.reduce((s, p) => s + Number(p.amount), 0);
+  const late = PAYMENTS.filter(p => mgPayState(p) === 'late');
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  set('mc-late', mgFmt(sum(late))); set('mc-late-s', `متأخر (${late.length} دفعة)`);
+  set('mc-month', mgFmt(sum(PAYMENTS.filter(p => p.status === 'due' && p.due_date.slice(0, 7) === ym))));
+  set('mc-paid', mgFmt(PAYMENTS.filter(p => p.status === 'paid' && (p.paid_at || '').slice(0, 7) === ym).reduce((s, p) => s + Number(p.paid_amount ?? p.amount), 0)));
+  const rows = PAYMENTS.filter(p => { const s = mgPayState(p); return f === 'all' || (f === 'open' && s !== 'paid') || (f === 'late' && s === 'late') || (f === 'month' && (s === 'month' || (s === 'paid' && p.due_date.slice(0, 7) === ym))) || (f === 'paid' && s === 'paid'); });
+  rows.sort((a, b) => f === 'paid' ? (b.paid_at || '').localeCompare(a.paid_at || '') : a.due_date.localeCompare(b.due_date));
+  document.getElementById('mg-pay-tbody').innerHTML = rows.length ? rows.slice(0, 300).map(p => {
+    const c = mgContract(p.contract_id), pr = c && mgProp(c.property_id), s = mgPayState(p);
+    const badge = s === 'paid' ? `<span class="mg-b mg-b-green">مدفوعة <bdi>${mgEsc(p.paid_at || '')}</bdi></span>` : s === 'late' ? `<span class="mg-b mg-b-red">متأخرة ${-mgDaysTo(p.due_date)} يوم</span>` : s === 'month' ? '<span class="mg-b mg-b-amber">مستحقة هذا الشهر</span>' : '<span class="mg-b mg-b-gray">قادمة</span>';
+    const msg = c ? `السلام عليكم ${c.tenant_name}، نذكّركم بسداد إيجار ${pr?.name || 'العقار'}${c.unit_label ? ' (' + c.unit_label + ')' : ''} بمبلغ ${mgFmt(p.amount)} ر.س المستحق بتاريخ ${p.due_date}. شاكرين لكم تعاونكم — جودة العقارية` : '';
+    const btns = s === 'paid' ? `<button class="btn btn-secondary btn-sm" onclick="unpay('${p.id}')">تراجع</button>`
+      : `<button class="btn btn-primary btn-sm" onclick="markPaid('${p.id}')">تم الدفع</button>${c?.tenant_phone ? `<a class="btn btn-secondary btn-sm" target="_blank" rel="noopener" href="${mgEsc(waTo(c.tenant_phone, msg))}">تذكير</a>` : ''}`;
+    return `<tr><td>${mgEsc(p.due_date)}</td><td>${mgEsc(c?.tenant_name || '—')}</td><td>${mgEsc(pr?.name || '—')}${c?.unit_label ? `<div class="mg-sub">${mgEsc(c.unit_label)}</div>` : ''}</td><td><b>${mgFmt(p.amount)}</b></td><td>${badge}</td><td class="mg-row-actions">${btns}</td></tr>`;
+  }).join('') : '<tr><td colspan="6" class="mg-empty">لا توجد دفعات في هذا العرض.</td></tr>';
+}
+async function markPaid(id) {
+  const p = PAYMENTS.find(x => x.id === id); if (!p) return;
+  const { error } = await sb.from('payments').update({ status: 'paid', paid_at: mgToday(), paid_amount: p.amount }).eq('id', id);
+  if (error) return showToast('تعذّر التحديث: ' + error.message, 'error');
+  showToast('تم تسجيل الدفعة ✓', 'success'); loadMgmt();
+}
+async function unpay(id) {
+  const { error } = await sb.from('payments').update({ status: 'due', paid_at: null, paid_amount: null }).eq('id', id);
+  if (error) return showToast('تعذّر التحديث: ' + error.message, 'error');
+  showToast('أُلغي تسجيل الدفع', 'success'); loadMgmt();
+}
+
+// ── statement ──
+function fillStmtOwners() {
+  const sel = document.getElementById('mg-s-owner'); if (!sel) return;
+  const cur = sel.value;
+  sel.innerHTML = OWNERS.length ? OWNERS.map(o => `<option value="${o.id}">${mgEsc(o.name)}</option>`).join('') : '<option value="">— لا ملّاك —</option>';
+  if (cur && OWNERS.some(o => o.id === cur)) sel.value = cur;
+  const m = document.getElementById('mg-s-month'); if (m && !m.value) m.value = mgToday().slice(0, 7);
+}
+function mgStatement() {
+  const oid = document.getElementById('mg-s-owner').value, ym = document.getElementById('mg-s-month').value;
+  const o = mgOwner(oid); if (!o || !ym) return null;
+  const props = MPROPS.filter(p => p.owner_id === oid);
+  const ids = new Set(props.map(p => p.id));
+  const pays = PAYMENTS.filter(p => p.status === 'paid' && (p.paid_at || '').slice(0, 7) === ym && ids.has(mgContract(p.contract_id)?.property_id));
+  const exps = EXPENSES.filter(e => e.expense_date.slice(0, 7) === ym && ids.has(e.property_id));
+  const collected = pays.reduce((s, p) => s + Number(p.paid_amount ?? p.amount), 0);
+  const maint = exps.reduce((s, e) => s + Number(e.amount), 0);
+  const fee = Math.round(collected * Number(o.fee_pct) / 100 * 100) / 100;
+  return { o, ym, props, pays, exps, collected, maint, fee, net: Math.round((collected - maint - fee) * 100) / 100 };
+}
+function renderMgStatement() {
+  const body = document.getElementById('mg-stmt-body'), act = document.getElementById('mg-stmt-actions');
+  const s = mgStatement();
+  if (!s) { body.innerHTML = '<div class="mg-empty">اختر مالكاً وشهراً.</div>'; act.hidden = true; return; }
+  act.hidden = false;
+  const payRows = s.pays.map(p => { const c = mgContract(p.contract_id); return `<tr><td>${mgEsc(p.paid_at)}</td><td>${mgEsc(mgProp(c.property_id)?.name || '')}${c.unit_label ? ' · ' + mgEsc(c.unit_label) : ''}</td><td>${mgEsc(c.tenant_name)}</td><td>${mgFmt(p.paid_amount ?? p.amount)}</td></tr>`; }).join('') || '<tr><td colspan="4" class="mg-empty">لا دفعات محصّلة في هذا الشهر.</td></tr>';
+  const expRows = s.exps.map(e => `<tr><td>${mgEsc(e.expense_date)}</td><td>${mgEsc(mgProp(e.property_id)?.name || '')}</td><td>${mgEsc(e.description || e.category || '')}</td><td>${mgFmt(e.amount)} <button class="mg-x" title="حذف المصروف" onclick="deleteExpense('${e.id}')">×</button></td></tr>`).join('') || '<tr><td colspan="4" class="mg-empty">لا مصاريف في هذا الشهر.</td></tr>';
+  body.innerHTML = `<div class="mg-sum">
+      <div><span>المحصّل</span><b>${mgFmt(s.collected)}</b></div>
+      <div><span>مصاريف الصيانة</span><b class="mg-red">− ${mgFmt(s.maint)}</b></div>
+      <div><span>أتعاب الإدارة (${mgFmt(s.o.fee_pct)}%)</span><b class="mg-red">− ${mgFmt(s.fee)}</b></div>
+      <div class="mg-net"><span>الصافي للمالك</span><b>${mgFmt(s.net)} ر.س</b></div></div>
+    <h3 class="mg-h3">الدفعات المحصّلة</h3><div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>العقار</th><th>المستأجر</th><th>المبلغ</th></tr></thead><tbody>${payRows}</tbody></table></div>
+    <h3 class="mg-h3">المصاريف</h3><div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>العقار</th><th>البيان</th><th>المبلغ</th></tr></thead><tbody>${expRows}</tbody></table></div>`;
+}
+function openExpenseModal() {
+  const s = mgStatement(); if (!s || !s.props.length) return showToast('هذا المالك ما عنده عقار مُدار', 'error');
+  document.getElementById('me-prop').innerHTML = s.props.map(p => `<option value="${p.id}">${mgEsc(p.name)}</option>`).join('');
+  const t = mgToday(); document.getElementById('me-date').value = t.slice(0, 7) === s.ym ? t : s.ym + '-01';
+  document.getElementById('me-amount').value = ''; document.getElementById('me-desc').value = '';
+  openModal('modal-expense');
+}
+async function saveExpense() {
+  const amount = Number(document.getElementById('me-amount').value), date = document.getElementById('me-date').value;
+  if (!(amount > 0)) return showToast('اكتب مبلغ المصروف', 'error');
+  if (!date) return showToast('اختر التاريخ', 'error');
+  const btn = document.getElementById('me-save'); btn.disabled = true;
+  const { error } = await sb.from('expenses').insert({ property_id: document.getElementById('me-prop').value, expense_date: date, amount, description: document.getElementById('me-desc').value.trim() || null });
+  btn.disabled = false;
+  if (error) return showToast('تعذّر الحفظ: ' + error.message, 'error');
+  closeModal('modal-expense'); showToast('تم حفظ المصروف ✓', 'success'); loadMgmt();
+}
+async function deleteExpense(id) {
+  if (!confirm('حذف هذا المصروف؟')) return;
+  const { error } = await sb.from('expenses').delete().eq('id', id);
+  if (error) return showToast('تعذّر الحذف: ' + error.message, 'error');
+  loadMgmt();
+}
+function mgStmtText(s) {
+  return `السلام عليكم ${s.o.name}\nكشف حساب شهر ${s.ym} — جودة العقارية\n\nالمحصّل: ${mgFmt(s.collected)} ر.س\nمصاريف الصيانة: ${mgFmt(s.maint)} ر.س\nأتعاب الإدارة (${mgFmt(s.o.fee_pct)}%): ${mgFmt(s.fee)} ر.س\nالصافي لكم: ${mgFmt(s.net)} ر.س`;
+}
+function mgStmtWhatsApp() {
+  const s = mgStatement(); if (!s) return;
+  if (!s.o.phone) return showToast('ما فيه جوال للمالك، أضفه من تعديل المالك', 'error');
+  window.open(waTo(s.o.phone, mgStmtText(s)), '_blank', 'noopener');
+}
+function mgStmtPrint() {
+  const s = mgStatement(); if (!s) return;
+  const tr = a => a.map(r => '<tr>' + r.map(x => `<td>${mgEsc(x)}</td>`).join('') + '</tr>').join('');
+  const pays = s.pays.map(p => { const c = mgContract(p.contract_id); return [p.paid_at, (mgProp(c.property_id)?.name || '') + (c.unit_label ? ' · ' + c.unit_label : ''), c.tenant_name, mgFmt(p.paid_amount ?? p.amount)]; });
+  const exps = s.exps.map(e => [e.expense_date, mgProp(e.property_id)?.name || '', e.description || e.category || '', mgFmt(e.amount)]);
+  const html = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>كشف حساب ${mgEsc(s.o.name)} ${mgEsc(s.ym)}</title>
+<style>body{font-family:'IBM Plex Sans Arabic',Tahoma,sans-serif;color:#0f1214;margin:32px;line-height:1.7}img{height:44px}h1{font-size:22px;margin:14px 0 2px}h3{margin:22px 0 6px;font-size:15px}.m{color:#6b7680;font-size:13px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{border-bottom:1px solid #e2e6ea;padding:7px 8px;text-align:right}th{background:#f1f3f5}.sum{margin:18px 0;border:1px solid #e2e6ea;border-radius:10px;padding:6px 16px}.sum div{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #f1f3f5}.sum .net{border:0;font-weight:700;font-size:16px;color:#174f55}@media print{body{margin:14mm}}</style></head><body>
+<img src="${location.origin}/assets/v2/logo.webp" alt="جودة العقارية"><h1>كشف حساب المالك</h1>
+<div class="m">${mgEsc(s.o.name)} · شهر ${mgEsc(s.ym)}</div>
+<div class="sum"><div><span>المحصّل</span><b>${mgFmt(s.collected)} ر.س</b></div><div><span>مصاريف الصيانة</span><b>− ${mgFmt(s.maint)} ر.س</b></div><div><span>أتعاب الإدارة (${mgFmt(s.o.fee_pct)}%)</span><b>− ${mgFmt(s.fee)} ر.س</b></div><div class="net"><span>الصافي للمالك</span><span>${mgFmt(s.net)} ر.س</span></div></div>
+<h3>الدفعات المحصّلة</h3><table><thead><tr><th>التاريخ</th><th>العقار</th><th>المستأجر</th><th>المبلغ</th></tr></thead><tbody>${tr(pays) || '<tr><td colspan="4">—</td></tr>'}</tbody></table>
+<h3>المصاريف</h3><table><thead><tr><th>التاريخ</th><th>العقار</th><th>البيان</th><th>المبلغ</th></tr></thead><tbody>${tr(exps) || '<tr><td colspan="4">—</td></tr>'}</tbody></table>
+<p class="m" style="margin-top:28px">جودة العقارية — رخصة إدارة الأملاك 2200001290 · سجل تجاري 4030495338</p>
+<script>window.onload=()=>setTimeout(()=>print(),300)<\/script></body></html>`;
+  const w = window.open('', '_blank');
+  if (!w) return showToast('اسمح بالنوافذ المنبثقة للطباعة', 'error');
+  w.document.open(); w.document.write(html); w.document.close();
+}
+
+// ── overview card ──
+function renderMgOverview() {
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  const late = PAYMENTS.filter(p => mgPayState(p) === 'late');
+  const soon = mgActive().filter(c => mgDaysTo(c.end_date) <= 60);
+  const ym = mgToday().slice(0, 7);
+  set('mg-ov-late', mgFmt(late.reduce((s, p) => s + Number(p.amount), 0)));
+  set('mg-ov-late-s', late.length ? `${late.length} دفعة متأخرة` : 'لا متأخرات');
+  set('mg-ov-soon', soon.length);
+  set('mg-ov-paid', mgFmt(PAYMENTS.filter(p => p.status === 'paid' && (p.paid_at || '').slice(0, 7) === ym).reduce((s, p) => s + Number(p.paid_amount ?? p.amount), 0)));
+  document.getElementById('mg-ov-late')?.classList.toggle('mg-red', late.length > 0);
+}
+
 let JD_TARGET = 0;
 async function loadMonthlyTarget() {
   const { data, error } = await sb.from('site_settings').select('value').eq('key', 'monthly_close_target').maybeSingle();
