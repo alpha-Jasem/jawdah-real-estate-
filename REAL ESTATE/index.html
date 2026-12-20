@@ -233,11 +233,19 @@ html[dir="ltr"] .rv-nav svg { transform: scaleX(-1); }
 
 /* partners */
 .partners { padding-block: 70px; }
-.pt-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border-top: 1px solid var(--line); border-inline-start: 1px solid var(--line); margin-top: 26px; }
-.pt-grid li { display: grid; place-items: center; height: 110px; border-bottom: 1px solid var(--line); border-inline-end: 1px solid var(--line); background: var(--white); }
-.pt-grid img { max-height: 54px; max-width: 120px; width: auto; height: auto; filter: grayscale(1); opacity: .7; transition: filter .2s, opacity .2s; }
-.pt-grid li:hover img { filter: none; opacity: 1; }
-.pt-grid li.pt-label { grid-column: span 2; background: var(--paper); font: 700 14px/1.6 var(--f-display); color: var(--ink-2); padding: 12px; text-align: center; }
+.pt-mq { margin-top: 26px; display: grid; gap: 14px; border-block: 1px solid var(--line); padding-block: 14px; background: var(--white); overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.pt-row { direction: ltr; overflow: hidden; }
+.pt-track { display: flex; width: max-content; animation: pt-run 42s linear infinite; }
+.pt-row.rev .pt-track { animation-direction: reverse; animation-duration: 54s; }
+.pt-mq:hover .pt-track { animation-play-state: paused; }
+.pt-set { display: flex; flex: none; }
+.pt-set li { display: grid; place-items: center; width: 190px; height: 84px; flex: none; }
+.pt-set img { max-height: 52px; max-width: 130px; width: auto; height: auto; filter: grayscale(1); opacity: .7; transition: filter .2s, opacity .2s; }
+.pt-set li:hover img { filter: none; opacity: 1; }
+.pt-note { margin-top: 12px; font: 700 14px/1.6 var(--f-display); color: var(--ink-2); text-align: center; }
+@keyframes pt-run { to { transform: translateX(-50%); } }
+@media (max-width: 760px) { .pt-set li { width: 140px; height: 68px; } .pt-set img { max-height: 40px; max-width: 100px; } .pt-track { animation-duration: 30s; } .pt-row.rev .pt-track { animation-duration: 38s; } }
+@media (prefers-reduced-motion: reduce) { .pt-track { animation: none; width: auto; flex-wrap: wrap; justify-content: center; } .pt-set[aria-hidden] { display: none; } .pt-mq { -webkit-mask-image: none; mask-image: none; } }
 
 /* contact */
 .contact { background: var(--white); }
@@ -337,8 +345,6 @@ html[lang="en"] .opt { font-family: var(--f-num); font-weight: 600; }
   .pr-rail li { padding: 0 0 28px; padding-inline-start: 26px; }
   .pr-rail li::before { top: 8px; inset-inline-start: -7px; }
   .ftr-grid { grid-template-columns: 1fr 1fr; }
-  .pt-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .pt-grid li.pt-label { grid-column: span 4; }
 }
 @media (max-width: 760px) {
   body { font-size: 17px; }
@@ -366,8 +372,6 @@ html[lang="en"] .opt { font-family: var(--f-num); font-weight: 600; }
   .finish { padding: 22px 20px; }
   .ab-grid figure img { aspect-ratio: 4/3; }
   .seals { grid-template-columns: 1fr 1fr; }
-  .pt-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .pt-grid li.pt-label { grid-column: span 2; }
   .form { grid-template-columns: 1fr; }
   .ct-photo { min-height: 380px; }
   .ftr-grid { grid-template-columns: 1fr; }
@@ -421,24 +425,26 @@ html[lang="en"] .opt { font-family: var(--f-num); font-weight: 600; }
       <div class="mark-box">
         <svg id="mark" viewBox="0 0 1000 1000" role="img" aria-label="شعار جودة العقارية: إطار بيت وثلاث قمم">
           <defs>
+            <clipPath id="logoClip"><rect id="clipR" x="120" y="120" width="750" height="747"/></clipPath>
             <mask id="bands" maskUnits="userSpaceOnUse" x="-3000" y="-3000" width="7000" height="7000">
               <rect x="-3000" y="-3000" width="7000" height="7000" fill="#000"/>
               <rect id="fillAll" x="-250" y="0" width="1500" height="1000" fill="#fff" opacity="0"/>
               <g fill="none" stroke="#fff" stroke-linejoin="miter" stroke-miterlimit="10">
-                <polyline class="band" points="290,650 640,300 990,650" stroke-width="64"/>
-                <polyline class="band" points="390,750 640,500 890,750" stroke-width="64"/>
-                <polygon class="band band-solid" points="640,640 820,820 460,820" fill="#fff" stroke-width="20"/>
+                <polyline class="band" points="179,878 653,404 1127,878" stroke-width="59"/>
+                <polyline class="band" points="179,1076 653,602 1127,1076" stroke-width="59"/>
+                <polygon class="band band-solid" points="653,748 843,938 464,938" fill="#fff" stroke-width="2"/>
               </g>
             </mask>
           </defs>
+          <g clip-path="url(#logoClip)">
           <image href="assets/v2/facade.webp" x="-250" y="0" width="1500" height="1000" preserveAspectRatio="xMidYMid slice" mask="url(#bands)"/>
           <g id="tint" fill="none" stroke-linejoin="miter" stroke-miterlimit="10">
-            <polyline points="290,650 640,300 990,650" stroke="#55a0a6" stroke-width="64"/>
-            <polyline points="390,750 640,500 890,750" stroke="#4fb6bf" stroke-width="64"/>
-            <polygon points="640,640 820,820 460,820" fill="#55c6d0" stroke="#55c6d0" stroke-width="20"/>
+            <polyline points="179,878 653,404 1127,878" stroke="#55a0a6" stroke-width="59"/>
+            <polyline points="179,1076 653,602 1127,1076" stroke="#4fb6bf" stroke-width="59"/>
+            <polygon points="653,748 843,938 464,938" fill="#55c6d0" stroke="none"/>
           </g>
-          <path id="frame" d="M560 880 H120 V120 H880 V500" fill="none" stroke="#0f1214" stroke-width="60" stroke-linejoin="miter"/>
-          <path id="roofline" d="M150 560 L560 150 H880" fill="none" stroke="#0f1214" stroke-width="44" opacity="0"/>
+          <path id="frame" d="M100,756 L653,203 L922,472 M839,396 V152 H148 V709" fill="none" stroke="#0f1214" stroke-width="58" stroke-linejoin="miter" stroke-miterlimit="10"/>
+          </g>
         </svg>
       </div>
     </div>
@@ -566,7 +572,8 @@ html[lang="en"] .opt { font-family: var(--f-num); font-weight: 600; }
 <section class="partners" aria-labelledby="ptH">
   <div class="wrap">
     <p class="eyebrow" id="ptH" data-en="Partners & clients">شركاؤنا وعملاؤنا</p>
-    <ul class="pt-grid" id="ptGrid"></ul>
+    <div class="pt-mq" id="ptGrid"></div>
+    <p class="pt-note" id="ptNote"></p>
   </div>
 </section>
 
@@ -782,7 +789,12 @@ html[lang="en"] .opt { font-family: var(--f-num); font-weight: 600; }
       .map(([k, v]) => `<div><span>${k}</span><b>${v < 0 ? '−' : ''}${fmt(Math.abs(v))}</b></div>`).join('') +
       `<div class="net"><span>${T('الصافي المحوّل للمالك', 'Net paid to owner')}</span><b>${fmt(collected - maint - fee)} ${T('ر.س', 'SAR')}</b></div>`;
     $('#seals').innerHTML = LIC.map(l => `<li class="seal">${seal}<h3>${T(l[0], l[1])}</h3><span class="no" translate="no">${l[2]}</span><small>${T(l[3], l[4])}</small></li>`).join('');
-    $('#ptGrid').innerHTML = PARTNERS.map(p => `<li><img src="assets/v2/p/${p[0]}" alt="${T(p[1], p[2])}" width="120" height="54" loading="lazy"></li>`).join('') + `<li class="pt-label">${T('ومُلّاك آخرون', 'and more owners')}</li>`;
+    const ptSet = (list, hid) => `<ul class="pt-set"${hid ? ' aria-hidden="true"' : ''}>` + list.map(p => `<li><img src="assets/v2/p/${p[0]}" alt="${hid ? '' : T(p[1], p[2])}" width="130" height="52" loading="lazy"></li>`).join('') + '</ul>';
+    const ptRow = (list, cls) => `<div class="pt-row ${cls}"><div class="pt-track">${ptSet(list, false)}${ptSet(list, true)}</div></div>`;
+    const ptHalf = Math.ceil(PARTNERS.length / 2);
+    const ptA = PARTNERS.slice(0, ptHalf).concat(PARTNERS.slice(0, ptHalf)), ptB = PARTNERS.slice(ptHalf).concat(PARTNERS.slice(ptHalf));
+    $('#ptGrid').innerHTML = ptRow(ptA, '') + ptRow(ptB, 'rev');
+    $('#ptNote').textContent = T('ومُلّاك آخرون', 'and more owners');
     $('#fSvc').innerHTML = SERVICES.slice(0, 5).map(s => `<li>${T(s[1], s[2])}</li>`).join('');
     $('#fLic').innerHTML = LIC.slice(0, 3).map(l => `<li>${T(l[0], l[1])} · <span class="mono">${l[2]}</span></li>`).join('');
     wzRender();
@@ -850,7 +862,8 @@ html[lang="en"] .opt { font-family: var(--f-num); font-weight: 600; }
   tl.to('#heroCopy', { opacity: 0, y: -40, duration: .25, ease: 'none' }, 0)
     .to('.scroll-cue', { opacity: 0, duration: .1 }, 0)
     .to('#tint', { opacity: 0, duration: .35, ease: 'none' }, .05)
-    .to('#frame', { opacity: 0, duration: .25, ease: 'none' }, .1)
+    .to('#frame', { opacity: 0, duration: .2, ease: 'none' }, .1)
+    .to('#clipR', { attr: { x: -3000, y: -3000, width: 7000, height: 7000 }, duration: .2, ease: 'none' }, .3)
     .to('.band', { attr: { 'stroke-width': 260 }, duration: .4, ease: 'power1.in' }, .1)
     .to('#fillAll', { attr: { opacity: 1 }, duration: .2, ease: 'none' }, .4)
     .to('#mark', { x: () => c.x, y: () => c.y, scale: () => c.s, transformOrigin: '50% 50%', duration: .5, ease: 'power2.inOut' }, .15)
