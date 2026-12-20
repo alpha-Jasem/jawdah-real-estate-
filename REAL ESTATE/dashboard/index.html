@@ -5010,7 +5010,8 @@ function mgContractPreview() {
   const el = document.getElementById('mc-preview');
   if (!s || !e || !(r > 0) || e <= s) { el.textContent = ''; return; }
   const { list, term, total } = mgSchedule(s, e, plan, r);
-  el.textContent = `مدة العقد ${term} شهر · ${list.length} دفعة · إجمالي ${mgFmt(total)} ر.س`;
+  const extra = Math.round((mgParse(mgAddDays(e, 1)) - mgParse(mgAddMonths(s, term))) / 864e5);
+  el.textContent = `مدة العقد ${term} شهر · ${list.length} دفعة · إجمالي ${mgFmt(total)} ر.س` + (extra > 0 ? ` · تنبيه: ${extra} يوم زيادة عن الأشهر الكاملة لا تُحتسب في الدفعات` : '');
 }
 function openContractModal() {
   if (!MPROPS.length) return showToast('أضف عقاراً مُداراً أولاً', 'error');
@@ -5053,9 +5054,19 @@ function renderMgContracts() {
   }).join('') : '<tr><td colspan="7" class="mg-empty">لا توجد عقود في هذا العرض.</td></tr>';
 }
 async function endContract(id) {
-  if (!confirm('إنهاء العقد؟ الدفعات غير المسددة تبقى ظاهرة في التحصيل.')) return;
+  const t = mgToday();
+  const future = PAYMENTS.filter(p => p.contract_id === id && p.status === 'due' && p.due_date > t);
+  const past = PAYMENTS.filter(p => p.contract_id === id && p.status === 'due' && p.due_date <= t);
+  let msg = 'إنهاء العقد من اليوم؟';
+  if (future.length) msg += `\n• ${future.length} دفعة قادمة لم يحن موعدها (${mgFmt(future.reduce((s, p) => s + Number(p.amount), 0))} ر.س) ستُحذف لأنها لم تعد مستحقة.`;
+  if (past.length) msg += `\n• ${past.length} دفعة متأخرة تبقى في التحصيل لأنها ما زالت على المستأجر.`;
+  if (!confirm(msg)) return;
+  if (future.length) {
+    const r = await sb.from('payments').delete().in('id', future.map(p => p.id));
+    if (r.error) return showToast('تعذّر حذف الدفعات القادمة: ' + r.error.message, 'error');
+  }
   const { error } = await sb.from('contracts').update({ status: 'ended' }).eq('id', id);
-  if (error) return showToast('تعذّر التحديث: ' + error.message, 'error');
+  if (error) { loadMgmt(); return showToast('تعذّر التحديث: ' + error.message, 'error'); }
   showToast('تم إنهاء العقد', 'success'); loadMgmt();
 }
 async function deleteContract(id) {
@@ -5214,7 +5225,7 @@ function renderMgMaint() {
   const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
   const open = MAINTS.filter(mtIsOpen), ym = mgToday().slice(0, 7);
   set('mt-open', open.length); set('mt-urgent', open.filter(m => m.priority === 'urgent').length);
-  set('mt-cost', mgFmt(MAINTS.filter(m => m.status === 'done' && (m.done_at || '').slice(0, 7) === ym).reduce((s, m) => s + Number(m.cost), 0)));
+  set('mt-cost', mgFmt(MAINTS.filter(m => m.status === 'done' && m.done_at && mgYmd(new Date(m.done_at)).slice(0, 7) === ym).reduce((s, m) => s + Number(m.cost), 0)));
   const b = document.getElementById('mg-mt-n');
   if (b) { b.textContent = open.length; b.style.display = open.length ? '' : 'none'; }
   const f = document.getElementById('mg-m-filter')?.value || 'open';
