@@ -2954,7 +2954,7 @@ th { background: transparent; font-weight: 500; }
 </div>
 <div class="overlay" id="modal-contract" onclick="if(event.target===this)closeModal('modal-contract')">
   <div class="modal" style="width:540px;max-width:94vw">
-    <div class="modal-header"><span class="modal-title">عقد إيجار جديد</span><button class="icon-btn" onclick="closeModal('modal-contract')"><i data-lucide="x" width="16" height="16"></i></button></div>
+    <div class="modal-header"><span class="modal-title" id="mc-title">عقد إيجار جديد</span><button class="icon-btn" onclick="closeModal('modal-contract')"><i data-lucide="x" width="16" height="16"></i></button></div>
     <div class="form-row">
       <div class="form-group"><label class="form-label">العقار</label><select class="form-input" id="mc-prop"></select></div>
       <div class="form-group"><label class="form-label">الوحدة (اختياري)</label><input class="form-input" id="mc-unit" maxlength="40" placeholder="شقة 3"></div>
@@ -2972,6 +2972,7 @@ th { background: transparent; font-weight: 500; }
       <div class="form-group"><label class="form-label">خطة الدفع</label><select class="form-input" id="mc-plan"><option value="annual">سنوي</option><option value="semiannual">نصف سنوي</option><option value="quarterly">ربع سنوي</option><option value="monthly">شهري</option></select></div>
     </div>
     <div class="form-group"><label class="form-label">رقم العقد في إيجار (اختياري)</label><input class="form-input" id="mc-ejar" maxlength="40" dir="ltr"></div>
+    <div id="mc-lock" hidden style="font-size:12.5px;background:#f3eddf;color:#6e5730;border-radius:10px;padding:8px 12px;margin-bottom:10px"></div>
     <div id="mc-preview" style="font-size:12.5px;color:var(--fg-muted);margin-bottom:14px"></div>
     <div style="display:flex;justify-content:flex-end;gap:8px"><button class="btn btn-secondary" onclick="closeModal('modal-contract')">إلغاء</button><button class="btn btn-primary" id="mc-save" onclick="saveContract()">حفظ وإنشاء الدفعات</button></div>
   </div>
@@ -5013,15 +5014,26 @@ function mgContractPreview() {
   const extra = Math.round((mgParse(mgAddDays(e, 1)) - mgParse(mgAddMonths(s, term))) / 864e5);
   el.textContent = `مدة العقد ${term} شهر · ${list.length} دفعة · إجمالي ${mgFmt(total)} ر.س` + (extra > 0 ? ` · تنبيه: ${extra} يوم زيادة عن الأشهر الكاملة لا تُحتسب في الدفعات` : '');
 }
-function openContractModal() {
+let MC_EDIT = null;
+const MC_MONEY = ['mc-start', 'mc-end', 'mc-rent', 'mc-plan'];
+function openContractModal(id) {
   if (!MPROPS.length) return showToast('أضف عقاراً مُداراً أولاً', 'error');
-  document.getElementById('mc-prop').innerHTML = mgPropOptions();
-  ['mc-unit', 'mc-tenant', 'mc-phone', 'mc-rent', 'mc-ejar'].forEach(i => { document.getElementById(i).value = ''; });
+  const c = id ? mgContract(id) : null; MC_EDIT = c ? c.id : null;
+  const v = (k, x) => { document.getElementById(k).value = x ?? ''; };
+  document.getElementById('mc-title').textContent = c ? 'تعديل العقد' : 'عقد إيجار جديد';
+  document.getElementById('mc-prop').innerHTML = mgPropOptions(c?.property_id);
+  v('mc-unit', c?.unit_label); v('mc-tenant', c?.tenant_name); v('mc-phone', c?.tenant_phone); v('mc-rent', c?.annual_rent); v('mc-ejar', c?.ejar_no);
   const t = mgToday();
-  document.getElementById('mc-start').value = t;
-  document.getElementById('mc-end').value = mgAddDays(mgAddMonths(t, 12), -1);
-  document.getElementById('mc-plan').value = 'annual';
-  ['mc-start', 'mc-end', 'mc-rent', 'mc-plan'].forEach(i => { const el = document.getElementById(i); el.oninput = el.onchange = mgContractPreview; });
+  v('mc-start', c ? c.start_date : t);
+  v('mc-end', c ? c.end_date : mgAddDays(mgAddMonths(t, 12), -1));
+  v('mc-plan', c ? c.payment_plan : 'annual');
+  // بعد تسجيل أي دفعة تُقفل الشروط المالية حتى لا تختلّ المبالغ المحصّلة
+  const paid = c ? PAYMENTS.filter(p => p.contract_id === c.id && p.status === 'paid').length : 0;
+  MC_MONEY.forEach(i => { const el = document.getElementById(i); el.disabled = paid > 0; el.oninput = el.onchange = mgContractPreview; });
+  const lock = document.getElementById('mc-lock');
+  lock.hidden = !paid;
+  lock.textContent = paid ? `على هذا العقد ${paid} دفعة مسجّلة كمدفوعة، لذلك التواريخ والإيجار وخطة الدفع مقفلة. لتغييرها: أنهِ العقد وأنشئ عقداً جديداً.` : '';
+  document.getElementById('mc-save').textContent = c ? 'حفظ التعديل' : 'حفظ وإنشاء الدفعات';
   mgContractPreview(); openModal('modal-contract');
 }
 async function saveContract() {
@@ -5031,7 +5043,8 @@ async function saveContract() {
   if (!start || !end || end <= start) return showToast('تأكد من تاريخ البداية والنهاية', 'error');
   if (!(rent > 0)) return showToast('اكتب قيمة الإيجار السنوي', 'error');
   const btn = document.getElementById('mc-save'); btn.disabled = true; btn.textContent = 'جارٍ الحفظ…';
-  const done = () => { btn.disabled = false; btn.textContent = 'حفظ وإنشاء الدفعات'; };
+  const done = () => { btn.disabled = false; btn.textContent = MC_EDIT ? 'حفظ التعديل' : 'حفظ وإنشاء الدفعات'; };
+  if (MC_EDIT) return updateContract(MC_EDIT, { property_id: g('mc-prop'), unit_label: g('mc-unit') || null, tenant_name: tenant, tenant_phone: g('mc-phone') || null, start_date: start, end_date: end, annual_rent: rent, payment_plan: plan, ejar_no: g('mc-ejar') || null }, done);
   const { data: c, error } = await sb.from('contracts').insert({ property_id: g('mc-prop'), unit_label: g('mc-unit') || null, tenant_name: tenant, tenant_phone: g('mc-phone') || null, start_date: start, end_date: end, annual_rent: rent, payment_plan: plan, ejar_no: g('mc-ejar') || null }).select().single();
   if (error) { done(); return showToast('تعذّر حفظ العقد: ' + error.message, 'error'); }
   const { list } = mgSchedule(start, end, plan, rent);
@@ -5040,13 +5053,42 @@ async function saveContract() {
   if (e2) { await sb.from('contracts').delete().eq('id', c.id); return showToast('تعذّر إنشاء الدفعات، لم يُحفظ العقد: ' + e2.message, 'error'); }
   closeModal('modal-contract'); showToast(`تم حفظ العقد وإنشاء ${list.length} دفعة ✓`, 'success'); loadMgmt();
 }
+async function updateContract(id, row, done) {
+  const old = mgContract(id); if (!old) { done(); return; }
+  const money = ['start_date', 'end_date', 'payment_plan'].some(k => old[k] !== row[k]) || Number(old.annual_rent) !== Number(row.annual_rent);
+  if (money && PAYMENTS.some(p => p.contract_id === id && p.status === 'paid')) { done(); return showToast('لا يمكن تغيير الشروط المالية بعد تسجيل دفعة', 'error'); }
+  let oldDue = [], newIds = [];
+  if (money) {
+    const { list } = mgSchedule(row.start_date, row.end_date, row.payment_plan, row.annual_rent);
+    oldDue = PAYMENTS.filter(p => p.contract_id === id && p.status === 'due');
+    if (!confirm(`تغيير التواريخ أو الإيجار أو خطة الدفع يعيد إنشاء جدول الدفعات:\n${oldDue.length} دفعة حالية ستُستبدل بـ ${list.length} دفعة جديدة. متابعة؟`)) { done(); return; }
+    // الجديدة أولاً ثم حذف القديمة، حتى لا يبقى العقد بلا دفعات لو فشلت خطوة
+    const ins = await sb.from('payments').insert(list.map(x => ({ ...x, contract_id: id }))).select('id');
+    if (ins.error) { done(); return showToast('تعذّر إنشاء الدفعات الجديدة، لم يتغير شيء: ' + ins.error.message, 'error'); }
+    newIds = ins.data.map(r => r.id);
+    if (oldDue.length) {
+      const del = await sb.from('payments').delete().in('id', oldDue.map(p => p.id));
+      if (del.error) { await sb.from('payments').delete().in('id', newIds); done(); return showToast('تعذّر تحديث الدفعات، لم يتغير شيء: ' + del.error.message, 'error'); }
+    }
+  }
+  const { error } = await sb.from('contracts').update(row).eq('id', id);
+  if (error) {
+    if (money) { // إرجاع الدفعات كما كانت
+      await sb.from('payments').delete().in('id', newIds);
+      if (oldDue.length) await sb.from('payments').insert(oldDue);
+    }
+    done(); loadMgmt(); return showToast('تعذّر حفظ العقد: ' + error.message, 'error');
+  }
+  done(); closeModal('modal-contract');
+  showToast(money ? `تم حفظ العقد وإعادة إنشاء ${newIds.length} دفعة ✓` : 'تم حفظ التعديل ✓', 'success'); loadMgmt();
+}
 function renderMgContracts() {
   const f = document.getElementById('mg-c-filter')?.value || 'active';
   const rows = CONTRACTS.filter(c => f === 'all' ? true : f === 'ended' ? c.status !== 'active' : f === 'soon' ? c.status === 'active' && mgDaysTo(c.end_date) <= 60 : c.status === 'active');
   document.getElementById('mg-contracts-tbody').innerHTML = rows.length ? rows.map(c => {
     const p = mgProp(c.property_id), d = mgDaysTo(c.end_date);
     const left = c.status !== 'active' ? `<span class="mg-b mg-b-gray">${c.status === 'ended' ? 'منتهي' : 'ملغي'}</span>` : d < 0 ? `<span class="mg-b mg-b-red">انتهى منذ ${-d} يوم</span>` : `<span class="mg-b ${d <= 60 ? 'mg-b-amber' : 'mg-b-teal'}">${d} يوم</span>`;
-    const act = c.status === 'active' ? `<button class="btn btn-secondary btn-sm" onclick="endContract('${c.id}')">إنهاء</button>` : '';
+    const act = `<button class="btn btn-secondary btn-sm" onclick="openContractModal('${c.id}')">تعديل</button>` + (c.status === 'active' ? `<button class="btn btn-secondary btn-sm" onclick="endContract('${c.id}')">إنهاء</button>` : '');
     return `<tr><td><b>${mgEsc(p?.name || '—')}</b>${c.unit_label ? `<div class="mg-sub">${mgEsc(c.unit_label)}</div>` : ''}</td>
       <td>${mgEsc(c.tenant_name)}${c.tenant_phone ? `<div class="mg-sub" dir="ltr" style="text-align:right">${mgEsc(c.tenant_phone)}</div>` : ''}</td>
       <td class="mg-sub2"><bdi>${mgEsc(c.start_date)}</bdi> ← <bdi>${mgEsc(c.end_date)}</bdi></td><td>${mgFmt(c.annual_rent)}</td><td>${mgEsc(MG_PLAN[c.payment_plan]?.[0] || '')}</td><td>${left}</td>
