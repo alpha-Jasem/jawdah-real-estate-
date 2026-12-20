@@ -1,8 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { S, sb, bump, useStore, showToast, navTo, onNav, pageClass, openAddProperty } from './lib/store';
-import { loadAllData, loadNotifications, hideSplash, trackEvent } from './lib/data';
+import { loadAllData, loadNotifications, hideSplash, trackEvent, loadCustomers } from './lib/data';
 import { Icon } from './ui/Icon';
 import { Overview } from './pages/Overview';
+import { Properties } from './pages/Properties';
+import { Customers } from './pages/Customers';
+import { PropertyModal } from './modals/PropertyModal';
+
+onNav(page => { if (page === 'customers') loadCustomers(); });
 
 // ── auth (same flow as the original DOMContentLoaded handler) ──
 function showApp(user: any) {
@@ -205,7 +210,7 @@ function Header() {
           <div className="jn-menu" role="menu">
             <NavBtn page="mgmt" className="nav-item" role="menuitem"><Icon name="building-2" width={16} height={16} /> الملّاك والإيجارات</NavBtn>
             <NavBtn page="leads" className="nav-item" role="menuitem"><Icon name="users" width={16} height={16} /> العملاء <Badge id="badge-leads" n={newLeads} /></NavBtn>
-            <NavBtn page="customers" className="nav-item" role="menuitem"><Icon name="user-check" width={16} height={16} /> عملاء موقع العقارات <span className="jn-count" id="badge-customers" style={{ display: 'none' }}></span></NavBtn>
+            <NavBtn page="customers" className="nav-item" role="menuitem"><Icon name="user-check" width={16} height={16} /> عملاء موقع العقارات <span className="jn-count" id="badge-customers" style={S.custWeek ? undefined : { display: 'none' }}>{S.custLoaded ? S.custWeek : ''}</span></NavBtn>
             <NavBtn page="pipeline" className="nav-item" role="menuitem"><Icon name="kanban" width={16} height={16} /> مراحل الصفقات</NavBtn>
             <NavBtn page="reports" className="nav-item" role="menuitem"><Icon name="bar-chart-3" width={16} height={16} /> التقارير</NavBtn>
             <NavBtn page="site-editor" className="nav-item" role="menuitem"><Icon name="layout-panel-left" width={16} height={16} /> موقع الشركة</NavBtn>
@@ -262,7 +267,7 @@ function TabBar() {
 
 // Pages not ported yet — kept as empty containers so layout and navigation behave the same.
 const PENDING: Array<[string, string]> = [
-  ['website', '02 Website Manager'], ['properties', '03 Properties'], ['customers', '03b Customers'], ['mgmt', '09 Management'],
+  ['mgmt', '09 Management'],
   ['pipeline', '04 Pipeline'], ['leads', '05 Leads'], ['calendar', '06 Calendar'], ['messages', '07 Messages'],
   ['reports', '08 Reports'], ['settings', '09 Settings'], ['site-editor', '10 Site Editor'],
 ];
@@ -320,9 +325,13 @@ export default function App() {
           <Header />
           <TabBar />
           <Overview />
+          <div className={pageClass('website')} id="page-website" data-screen-label="02 Website Manager"></div>
+          <Properties />
+          <Customers />
           {PENDING.map(([id, label]) => <div key={id} className={pageClass(id)} id={'page-' + id} data-screen-label={label} style={id === 'messages' ? { position: 'relative' } : undefined}></div>)}
         </div>
       </div>
+      <PropertyModal />
       <NotifPanel />
       <Toasts />
     </>

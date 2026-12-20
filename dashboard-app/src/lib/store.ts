@@ -44,6 +44,11 @@ export const S: any = {
   MG_READY: false,
   // KPI values (undefined = keep placeholder)
   kpi: {} as Record<string, any>,
+  modals: {} as Record<string, boolean>,
+  propEdit: { seq: 0, id: null, p: {} } as any,
+  hideAfter: '0',
+  CUSTOMERS: [] as any[], CUST_LEADS: [] as any[], custLoaded: false, custError: false, custWeek: 0,
+  alertsError: false,
 };
 
 const listeners = new Set<() => void>();
@@ -73,9 +78,22 @@ export function navTo(page: string) {
   navHooks.forEach(fn => fn(page));
 }
 
-// Property editor lives on the «العقارات» page (phase 2). Until then these open that page.
-export function openAddProperty() { navTo('properties'); }
-export function openEditProperty(_p: any) { navTo('properties'); }
+// ── modals (same .overlay.open mechanism as the original openModal/closeModal) ──
+export function openModal(id: string) { S.modals = { ...S.modals, [id]: true }; bump(); }
+export function closeModal(id: string) { S.modals = { ...S.modals, [id]: false }; bump(); }
+export const isOpen = (id: string) => !!S.modals[id];
+
+// ── property editor ──
+let propSeq = 0;
+export function openEditProperty(p: any) {
+  if (!p) return;
+  S.propEdit = { seq: ++propSeq, id: p.id, p };
+  openModal('modal-property');
+}
+export function openAddProperty() {
+  S.propEdit = { seq: ++propSeq, id: null, p: {} };
+  openModal('modal-property');
+}
 
 export function pageClass(id: string) {
   return 'page' + (S.page === id ? ' active' + (S.pageVisible ? ' visible' : '') : '');

@@ -50,6 +50,29 @@ export async function loadProperties() {
   }));
   await loadAlerts();
   bump();
+  loadHideAfter();
+}
+
+export async function loadHideAfter() {
+  const { data } = await sb.from('site_settings').select('value').eq('key', 'listing_hide_after_hours').maybeSingle();
+  S.hideAfter = data && (data as any).value ? String((data as any).value) : '0';
+  bump();
+}
+
+export async function loadCustomers() {
+  const { data, error } = await sb.from('customers').select('*').order('created_at', { ascending: false });
+  if (error) { S.custError = true; S.custLoaded = true; bump(); return; }
+  S.custError = false;
+  S.CUSTOMERS = data || [];
+  const [{ data: leads }, alertsRes] = await Promise.all([
+    sb.from('leads').select('*, properties(title_ar)').order('created_at', { ascending: false }),
+    sb.from('property_alerts').select('*'),
+  ]);
+  S.CUST_LEADS = leads || [];
+  if (!alertsRes.error) S.ALERTS = alertsRes.data || S.ALERTS;
+  S.custWeek = S.CUSTOMERS.filter((c: any) => Date.now() - (new Date(c.created_at) as any) < 7 * 864e5).length;
+  S.custLoaded = true;
+  bump();
 }
 
 export async function loadLeads() {
