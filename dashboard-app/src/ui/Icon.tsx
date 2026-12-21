@@ -31,3 +31,11 @@ export function Icon({ name, size, width, height, style, className, id }: Props)
     </svg>
   );
 }
+
+// string version for imperative innerHTML (same markup lucide.createIcons() emits)
+export function iconSvg(name: string, size: number, style?: string) {
+  const node = (icons as any)[toPascal(name)] as Array<[string, Record<string, any>]> | undefined;
+  if (!node) return '';
+  const inner = node.map(([tag, attrs]) => `<${tag} ${Object.entries(attrs).map(([k, v]) => `${k}="${v}"`).join(' ')}></${tag}>`).join('');
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="${name}" aria-hidden="true" class="lucide lucide-${name}"${style ? ` style="${style}"` : ''}>${inner}</svg>`;
+}

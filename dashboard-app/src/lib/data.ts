@@ -2,6 +2,7 @@
 import { S, sb, bump, showToast } from './store';
 import { timeAgo, SOURCE_LABELS } from './util';
 import { renderFunnel, updateMonthlyChart } from './reports';
+import { loadActivityLog } from './settings';
 
 const BG_GRADIENTS = [
   'linear-gradient(135deg,#3AA9B3,#174F55)',
@@ -207,6 +208,8 @@ export async function loadMonthlyTarget() {
   const { data, error } = await sb.from('site_settings').select('value').eq('key', 'monthly_close_target').maybeSingle();
   if (error) return;
   S.JD_TARGET = Math.max(0, parseInt((data as any)?.value, 10) || 0);
+  const el = document.getElementById('set-target') as HTMLInputElement | null;
+  if (el && document.activeElement !== el) el.value = String(S.JD_TARGET || '');
   bump();
 }
 
@@ -232,6 +235,7 @@ export async function loadAllData() {
     loadAppointments(),
     loadMessages(),
     loadNotifications(),
+    loadActivityLog(),
   ]);
   S.dataReady = true;
   bump();

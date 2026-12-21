@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { S, sb, bump, useStore, showToast, navTo, onNav, pageClass, openAddProperty } from './lib/store';
-import { loadAllData, loadNotifications, hideSplash, trackEvent, loadCustomers, loadMgmt } from './lib/data';
+import { loadAllData, loadNotifications, hideSplash, trackEvent, loadCustomers, loadMgmt, loadMonthlyTarget } from './lib/data';
 import { Icon } from './ui/Icon';
 import { Overview } from './pages/Overview';
 import { Properties } from './pages/Properties';
@@ -11,8 +11,10 @@ import { Pipeline, Leads, Calendar, SalesModals } from './pages/Sales';
 import { Messages } from './pages/Messages';
 import { Reports } from './pages/Reports';
 import { onReportsOpen } from './lib/reports';
+import { Settings } from './pages/Settings';
+import { loadActivityLog, loadLogoSetting } from './lib/settings';
 
-onNav(page => { if (page === 'customers') loadCustomers(); if (page === 'mgmt') loadMgmt(); if (page === 'reports') onReportsOpen(); });
+onNav(page => { if (page === 'customers') loadCustomers(); if (page === 'mgmt') loadMgmt(); if (page === 'reports') onReportsOpen(); if (page === 'settings') { loadActivityLog(); loadLogoSetting(); loadMonthlyTarget(); } });
 
 // ── auth (same flow as the original DOMContentLoaded handler) ──
 function showApp(user: any) {
@@ -272,7 +274,7 @@ function TabBar() {
 
 // Pages not ported yet — kept as empty containers so layout and navigation behave the same.
 const PENDING: Array<[string, string]> = [
-  ['settings', '09 Settings'], ['site-editor', '10 Site Editor'],
+  ['site-editor', '10 Site Editor'],
 ];
 
 function NotifPanel() {
@@ -337,6 +339,7 @@ export default function App() {
           <Calendar />
           <Messages />
           <Reports />
+          <Settings doLogout={doLogout} />
           {PENDING.map(([id, label]) => <div key={id} className={pageClass(id)} id={'page-' + id} data-screen-label={label} style={id === 'messages' ? { position: 'relative' } : undefined}></div>)}
         </div>
       </div>
