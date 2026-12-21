@@ -6,6 +6,10 @@ import { waTo, PROP_KINDS, SOURCE_LABELS, STAGES, mgFmt, mgPayState, mgActive, m
 import { updateLeadStage } from '../lib/data';
 import { Chart, TEAL, TEAL_LIGHT, buildVisitsLabels, buildVisitsData, buildClientsData, buildWAData } from '../lib/charts';
 import { Icon } from '../ui/Icon';
+import { AreaChart, Area } from '../components/charts/area-chart';
+import { Grid } from '../components/charts/grid';
+import { XAxis } from '../components/charts/x-axis';
+import { ChartTooltip } from '../components/charts/tooltip';
 import { CountUp } from '../ui/CountUp';
 
 const EST_SRC = (l: any) => /عقارات|estate|aqarat/i.test(l.source || '') || /^طلب معاينة/.test(l.notes || '');
@@ -41,60 +45,38 @@ async function estSetStage(id: any, value: string) {
 const PERIOD_ON = { background: 'rgba(62,205,196,.25)', color: '#1a8a84', border: '1px solid rgba(62,205,196,.4)', fontWeight: 600 } as const;
 const PERIOD_OFF = { background: 'rgba(0,0,0,.06)', color: 'var(--fg-muted)', border: '1px solid rgba(0,0,0,.1)' } as const;
 
+function visitsRows(period: string) {
+  const labels = buildVisitsLabels(period), v = buildVisitsData(period), c = buildClientsData(period), w = buildWAData(period);
+  const now = new Date();
+  const base = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const dateAt = (i: number) => {
+    if (period === 'week') { const d = new Date(base); d.setDate(base.getDate() - base.getDay() + i); return d; }
+    if (period === 'month') return new Date(now.getFullYear(), now.getMonth(), i * 7 + 1);
+    return new Date(now.getFullYear(), now.getMonth() + i, 1);
+  };
+  return { labels, rows: labels.map((_, i) => ({ date: dateAt(i), visits: v[i] || 0, clients: c[i] || 0, wa: w[i] || 0 })) };
+}
+
 function VisitsChart({ period }: { period: string }) {
   useStore();
-  const ref = useRef<HTMLCanvasElement>(null);
-  const chart = useRef<any>(null);
-  useEffect(() => {
-    if (!S.dataReady || chart.current || !ref.current) return;
-    const c = ref.current.getContext('2d')!;
-    const g1 = c.createLinearGradient(0, 0, 0, 280); g1.addColorStop(0, 'rgba(62,205,196,.55)'); g1.addColorStop(1, 'rgba(62,205,196,.01)');
-    const g2 = c.createLinearGradient(0, 0, 0, 280); g2.addColorStop(0, 'rgba(168,138,79,.45)'); g2.addColorStop(1, 'rgba(168,138,79,.01)');
-    chart.current = new Chart(ref.current, {
-      type: 'line',
-      data: {
-        labels: buildVisitsLabels(period),
-        datasets: [
-          { label: 'الزيارات', data: buildVisitsData(period), borderColor: '#3ECDC4', backgroundColor: g1, fill: true, tension: 0.45, borderWidth: 2.5, pointRadius: 5, pointBackgroundColor: '#3ECDC4', pointBorderColor: '#0f2a2a', pointBorderWidth: 2, pointHoverRadius: 8, pointHoverBackgroundColor: '#fff' },
-          { label: 'عدد العملاء', data: buildClientsData(period), borderColor: '#A88A4F', backgroundColor: g2, fill: true, tension: 0.45, borderWidth: 2.5, pointRadius: 5, pointBackgroundColor: '#A88A4F', pointBorderColor: '#0f2a2a', pointBorderWidth: 2, pointHoverRadius: 8, pointHoverBackgroundColor: '#fff', borderDash: [6, 3] },
-          { label: 'ضغطات الواتساب', data: buildWAData(period), borderColor: '#25D366', backgroundColor: 'rgba(37,211,102,.08)', fill: true, tension: 0.45, borderWidth: 2, pointRadius: 4, pointBackgroundColor: '#25D366', pointBorderColor: '#0f2a2a', pointBorderWidth: 2, pointHoverRadius: 7, pointHoverBackgroundColor: '#fff' },
-        ],
-      },
-      options: {
-        responsive: true, maintainAspectRatio: false,
-        animation: { duration: 1200, easing: 'easeInOutQuart' },
-        interaction: { mode: 'index', intersect: false },
-        plugins: {
-          legend: { display: false },
-          tooltip: { backgroundColor: 'rgba(255,255,255,.95)', borderColor: 'rgba(62,205,196,.4)', borderWidth: 1, titleColor: '#0f2a2a', bodyColor: 'rgba(15,42,42,.6)', padding: 12, cornerRadius: 10, rtl: true },
-        },
-        scales: {
-          x: { grid: { color: 'rgba(0,0,0,.06)' }, ticks: { color: 'rgba(15,42,42,.5)', font: { size: 12 } } },
-          y: { grid: { color: 'rgba(0,0,0,.06)' }, ticks: { color: 'rgba(15,42,42,.5)', font: { size: 12 } }, beginAtZero: true },
-        },
-      } as any,
-    });
-  }, [S.dataReady]);
-  // analytics arrived → refresh visits + WhatsApp series (like loadAnalytics)
-  useEffect(() => {
-    const ch = chart.current; if (!ch || !S.analyticsLoaded) return;
-    ch.data.datasets[0].data = buildVisitsData(period);
-    ch.data.datasets[2].data = buildWAData(period);
-    ch.update('active');
-  }, [S.analyticsLoaded]);
-  // period switch → all series (like setChartPeriod)
-  const first = useRef(true);
-  useEffect(() => {
-    if (first.current) { first.current = false; return; }
-    const ch = chart.current; if (!ch) return;
-    ch.data.labels = buildVisitsLabels(period);
-    ch.data.datasets[0].data = buildVisitsData(period);
-    ch.data.datasets[1].data = buildClientsData(period);
-    ch.data.datasets[2].data = buildWAData(period);
-    ch.update('active');
-  }, [period]);
-  useEffect(() => () => { chart.current?.destroy(); }, []);
-  return <canvas id="visitsChart" ref={ref}></canvas>;
+  if (!S.dataReady) return <div id="visitsChart"></div>;
+  const { labels, rows } = visitsRows(period);
+  return (
+    <div id="visitsChart" style={{ height: '100%' }} dir="ltr">
+      <AreaChart data={rows} aspectRatio="auto" style={{ height: '100%' }} margin={{ top: 16, right: 16, bottom: 28, left: 28 }} revealSignature={period + S.analyticsLoaded}>
+        <Grid horizontal />
+        <Area dataKey="visits" stroke="#3ECDC4" fill="#3ECDC4" strokeWidth={2.5} />
+        <Area dataKey="clients" stroke="#A88A4F" fill="#A88A4F" strokeWidth={2.5} dashArray="6 3" />
+        <Area dataKey="wa" stroke="#25D366" fill="#25D366" strokeWidth={2} />
+        <XAxis tickMode="data" labels={labels} numTicks={period === 'year' ? 6 : 7} />
+        <ChartTooltip showDatePill={false} dateLabels={labels} rows={(pt: any) => [
+          { color: '#3ECDC4', label: 'الزيارات', value: pt.visits },
+          { color: '#A88A4F', label: 'عدد العملاء', value: pt.clients },
+          { color: '#25D366', label: 'ضغطات الواتساب', value: pt.wa },
+        ]} />
+      </AreaChart>
+    </div>
+  );
 }
 
 function Spark({ id }: { id: string }) {
