@@ -2,9 +2,25 @@
 // loadReportKPIs(), updateMonthlyChart(), updateSourceChart(), updateCatChart() and the navTo('reports') block.
 // Imperative on purpose: the page is always mounted and the original drives it through getElementById.
 import { S, sb } from './store';
-import { Chart } from './charts';
+import { createRoot, type Root } from 'react-dom/client';
+import { createElement } from 'react';
+import { RD, rdSet, MonthlyChart, SourceChart, CatChart, FunnelView } from '../ui/ReportCharts';
 
-const chartsInit: Record<string, any> = {};
+const roots: Record<string, Root | null> = {};
+function mount(key: string, id: string, comp: any) {
+  if (roots[key]) return;
+  const host = document.getElementById(id);
+  if (!host) return;
+  const div = document.createElement('div'); div.style.height = '100%'; div.id = id;
+  host.replaceWith(div);
+  roots[key] = createRoot(div); roots[key]!.render(createElement(comp));
+}
+function unmount(key: string, id: string) {
+  const r = roots[key]; if (!r) return;
+  r.unmount(); roots[key] = null;
+  const old = document.getElementById(id);
+  if (old) { const c = document.createElement('canvas'); c.id = id; old.replaceWith(c); }
+}
 
 function countUp(el: HTMLElement | null, target: number, duration = 1400) {
   if (!el || isNaN(target)) return;
@@ -19,52 +35,9 @@ function countUp(el: HTMLElement | null, target: number, duration = 1400) {
 }
 
 export function renderReportCharts() {
-  if (!chartsInit.monthly) {
-    const ctx = document.getElementById('monthlyChart') as HTMLCanvasElement | null;
-    if (ctx) {
-      const year = new Date().getFullYear();
-      const gc = ctx.getContext('2d')!;
-      const mg = gc.createLinearGradient(0, 0, 0, 240);
-      mg.addColorStop(0, 'rgba(62,205,196,.4)'); mg.addColorStop(1, 'rgba(62,205,196,.01)');
-      chartsInit.monthly = new Chart(ctx, {
-        type: 'line',
-        data: {
-          labels: [`يناير ${year}`, `فبراير ${year}`, `مارس ${year}`, `أبريل ${year}`, `مايو ${year}`, `يونيو ${year}`, `يوليو ${year}`, `أغسطس ${year}`, `سبتمبر ${year}`, `أكتوبر ${year}`, `نوفمبر ${year}`, `ديسمبر ${year}`],
-          datasets: [{ label: `الزيارات ${year}`, data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], borderColor: '#3ECDC4', backgroundColor: mg, fill: true, tension: 0.45, borderWidth: 2.5, pointRadius: 4, pointBackgroundColor: '#3ECDC4', pointBorderColor: '#060f0f', pointBorderWidth: 2 }]
-        },
-        options: { responsive: true, maintainAspectRatio: false, animation: { duration: 1000, easing: 'easeInOutQuart' }, plugins: { legend: { display: true, labels: { color: 'rgba(15,42,42,.6)', font: { size: 12 } } }, tooltip: { backgroundColor: 'rgba(255,255,255,.95)', titleColor: '#0f2a2a', bodyColor: 'rgba(15,42,42,.6)', borderColor: 'rgba(62,205,196,.4)', borderWidth: 1, padding: 10, cornerRadius: 8, rtl: true } }, scales: { x: { grid: { color: 'rgba(0,0,0,.06)' }, ticks: { color: 'rgba(15,42,42,.5)', font: { size: 10 }, maxRotation: 45 } }, y: { grid: { color: 'rgba(0,0,0,.06)' }, ticks: { color: 'rgba(15,42,42,.5)', font: { size: 11 } }, beginAtZero: true } } } as any
-      });
-    }
-  }
-  if (!chartsInit.source) {
-    const ctx = document.getElementById('sourceChart') as HTMLCanvasElement | null;
-    if (ctx) {
-      const months = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
-      const gc = ctx.getContext('2d')!;
-      const bg = gc.createLinearGradient(0, 0, 0, 240);
-      bg.addColorStop(0, 'rgba(62,205,196,.7)'); bg.addColorStop(1, 'rgba(62,205,196,.15)');
-      chartsInit.source = new Chart(ctx, {
-        type: 'bar',
-        data: { labels: months.map(m => `${m}`), datasets: [{ label: 'عملاء الشات بوت', data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], backgroundColor: bg, borderRadius: 8, borderWidth: 0 }] },
-        options: {
-          responsive: true, maintainAspectRatio: false, animation: { duration: 1000, easing: 'easeOutQuart' },
-          plugins: { legend: { display: false }, tooltip: { backgroundColor: 'rgba(255,255,255,.95)', titleColor: '#0f2a2a', bodyColor: 'rgba(15,42,42,.6)', borderColor: 'rgba(62,205,196,.4)', borderWidth: 1, padding: 10, cornerRadius: 8, callbacks: { label: (c: any) => ` ${c.parsed.y} عميل` } } },
-          scales: { x: { grid: { display: false }, ticks: { color: 'rgba(15,42,42,.5)', font: { size: 10 } } }, y: { grid: { color: 'rgba(0,0,0,.06)' }, ticks: { color: 'rgba(15,42,42,.5)', font: { size: 11 } }, beginAtZero: true, precision: 0 } }
-        } as any
-      });
-    }
-  }
-  if (!chartsInit.cat) {
-    const ctx = document.getElementById('catChart') as HTMLCanvasElement | null;
-    if (ctx) {
-      const year = new Date().getFullYear();
-      chartsInit.cat = new Chart(ctx, {
-        type: 'bar',
-        data: { labels: [`سكني ${year}`, `تجاري ${year}`, `إداري ${year}`], datasets: [{ label: 'المشاريع', data: [0, 0, 0], backgroundColor: ['#3ECDC4', '#A88A4F', '#6366f1'], borderRadius: 8, borderWidth: 0 }] },
-        options: { responsive: true, maintainAspectRatio: false, animation: { duration: 1000, easing: 'easeOutQuart' }, plugins: { legend: { display: false }, tooltip: { backgroundColor: 'rgba(255,255,255,.95)', titleColor: '#0f2a2a', bodyColor: 'rgba(15,42,42,.6)', borderColor: 'rgba(62,205,196,.4)', borderWidth: 1, padding: 10, cornerRadius: 8 } }, scales: { x: { grid: { color: 'rgba(0,0,0,.06)' }, ticks: { color: 'rgba(15,42,42,.5)', font: { size: 12 } } }, y: { grid: { color: 'rgba(0,0,0,.06)' }, ticks: { color: 'rgba(15,42,42,.5)', font: { size: 11 } }, beginAtZero: true } } } as any
-      });
-    }
-  }
+  mount('monthly', 'monthlyChart', MonthlyChart);
+  mount('source', 'sourceChart', SourceChart);
+  mount('cat', 'catChart', CatChart);
 }
 
 export function setReportYearLabels() {
@@ -89,15 +62,8 @@ export function renderFunnel() {
     { l: 'عروض', v: counts.offer, pct: Math.round(counts.offer / total * 100) },
     { l: 'صفقات مغلقة', v: counts.closed, pct: Math.round(counts.closed / total * 100) },
   ];
-  el.innerHTML = stages.map((s, i) => `
-    <div style="display:flex;align-items:center;gap:12px">
-      <div style="width:90px;font-size:12px;color:var(--fg-muted);text-align:left">${s.l}</div>
-      <div style="flex:1;height:28px;background:var(--bg-subtle);border-radius:6px;overflow:hidden">
-        <div style="height:100%;width:${s.pct}%;background:var(--brand-teal-${600 - i * 100 > 0 ? 600 - i * 100 : 500});border-radius:6px;min-width:4px;transition:width 800ms var(--ease-out)"></div>
-      </div>
-      <div style="width:54px;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right">${s.v.toLocaleString()}</div>
-    </div>
-  `).join('');
+  rdSet(() => { RD.funnel = stages.map(s => ({ label: s.l, value: s.v })); });
+  mount('funnel', 'funnel-chart', FunnelView);
 }
 
 export async function loadReportKPIs() {
@@ -119,7 +85,7 @@ export async function loadReportKPIs() {
 }
 
 export function updateMonthlyChart() {
-  if (!chartsInit.monthly) return;
+  if (!roots.monthly) return;
   const yr = new Date().getFullYear();
   const rows = S.ANALYTICS_ROWS;
   const visits = Array.from({ length: 12 }, (_, m) => {
@@ -130,17 +96,11 @@ export function updateMonthlyChart() {
     const start = new Date(yr, m, 1), end = new Date(yr, m + 1, 1);
     return rows.filter((r: any) => r.event === 'click_whatsapp' && (() => { const d = new Date(r.created_at); return d >= start && d < end; })()).length;
   });
-  chartsInit.monthly.data.datasets[0].data = visits;
-  if (chartsInit.monthly.data.datasets[1]) {
-    chartsInit.monthly.data.datasets[1].data = wa;
-  } else {
-    chartsInit.monthly.data.datasets.push({ label: 'ضغطات الواتساب', data: wa, borderColor: '#25D366', backgroundColor: 'rgba(37,211,102,.15)', fill: true, tension: 0.45, borderWidth: 2, pointRadius: 4, pointBackgroundColor: '#25D366' });
-  }
-  chartsInit.monthly.update();
+  rdSet(() => { RD.monthly = { visits, wa }; });
 }
 
 export async function updateSourceChart() {
-  if (!chartsInit.source) return;
+  if (!roots.source) return;
   try {
     const yr = new Date().getFullYear();
     const { data: rows } = await sb.from('leads')
@@ -149,28 +109,25 @@ export async function updateSourceChart() {
       .gte('created_at', `${yr}-01-01`)
       .lte('created_at', `${yr}-12-31`);
     const monthly = Array.from({ length: 12 }, (_, m) => (rows || []).filter((r: any) => new Date(r.created_at).getMonth() === m).length);
-    chartsInit.source.data.datasets[0].data = monthly;
-    chartsInit.source.update();
+    rdSet(() => { RD.source = monthly; });
   } catch (e) { /* same as original */ }
 }
 
 export async function updateCatChart() {
-  if (!chartsInit.cat) return;
+  if (!roots.cat) return;
   try {
     const yr = new Date().getFullYear();
     const cats = ['residential', 'commercial', 'administrative'];
     const catData = await Promise.all(cats.map(c =>
       sb.from('projects').select('*', { count: 'exact', head: true }).eq('category', c).eq('status', 'published')
     ));
-    chartsInit.cat.data.labels = [`سكني ${yr}`, `تجاري ${yr}`, `إداري ${yr}`];
-    chartsInit.cat.data.datasets[0].data = catData.map((r: any) => r.count || 0);
-    chartsInit.cat.update();
+    rdSet(() => { RD.cat = catData.map((r: any) => r.count || 0); });
   } catch (e) { /* same as original */ }
 }
 
 // navTo('reports')
 export function onReportsOpen() {
-  ['monthly', 'cat', 'source'].forEach(k => { if (chartsInit[k]) { chartsInit[k].destroy(); chartsInit[k] = null; } });
+  unmount('monthly', 'monthlyChart'); unmount('cat', 'catChart'); unmount('source', 'sourceChart');
   setTimeout(renderReportCharts, 80);
   setReportYearLabels();
   loadReportKPIs();
