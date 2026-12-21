@@ -92,6 +92,35 @@ export async function loadLeads() {
   }));
   const monthStart = new Date(); monthStart.setDate(1); monthStart.setHours(0, 0, 0, 0);
   S.kpi = { ...S.kpi, leads: S.LEADS.length, leadsNew: '+' + S.LEADS.filter((l: any) => l.created_at && new Date(l.created_at) >= monthStart).length };
+  rebuildKanbanData();
+  bump();
+}
+
+// IDs of leads manually added to pipeline (persisted in localStorage)
+export const pipelineManualIds: Set<string> = new Set(JSON.parse(localStorage.getItem('pipelineManualIds') || '[]'));
+export function savePipelineIds() { localStorage.setItem('pipelineManualIds', JSON.stringify([...pipelineManualIds])); }
+export function rebuildKanbanData() {
+  const k: any = { new: [], qualified: [], viewing: [], offer: [], closed: [] };
+  S.LEADS.forEach((l: any) => {
+    // Only chatbot leads auto-appear; others only if manually added
+    if (l.source !== 'chatbot' && !pipelineManualIds.has(String(l.id))) return;
+    const stage = k[l.stage] ? l.stage : 'new';
+    k[stage].push({ id: l.id, name: l.name, prop: l.property, budget: l.budget, time: l.date, manual: l.source !== 'chatbot' });
+  });
+  S.kanbanData = k;
+}
+
+export async function loadAppointments() {
+  const { data } = await sb.from('appointments').select('*').order('date');
+  const ev: Record<string, any[]> = {};
+  (data || []).forEach((a: any) => {
+    const d = new Date(a.date);
+    const key = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+    if (!ev[key]) ev[key] = [];
+    const label = `${a.time ? a.time + ' · ' : ''}${a.customer_name || ''}${a.property_name ? ' · ' + a.property_name : ''}`;
+    ev[key].push({ id: a.id, label });
+  });
+  S.CAL_EVENTS = ev;
   bump();
 }
 
@@ -198,6 +227,7 @@ export async function loadAllData() {
     loadProjects(),
     loadProperties(),
     loadLeads(),
+    loadAppointments(),
     loadMessages(),
     loadNotifications(),
   ]);

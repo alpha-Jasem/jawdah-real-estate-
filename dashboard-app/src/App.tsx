@@ -7,6 +7,7 @@ import { Properties } from './pages/Properties';
 import { Customers } from './pages/Customers';
 import { PropertyModal } from './modals/PropertyModal';
 import { Mgmt, MgmtModals } from './pages/Mgmt';
+import { Pipeline, Leads, Calendar, SalesModals } from './pages/Sales';
 
 onNav(page => { if (page === 'customers') loadCustomers(); if (page === 'mgmt') loadMgmt(); });
 
@@ -268,7 +269,7 @@ function TabBar() {
 
 // Pages not ported yet — kept as empty containers so layout and navigation behave the same.
 const PENDING: Array<[string, string]> = [
-  ['pipeline', '04 Pipeline'], ['leads', '05 Leads'], ['calendar', '06 Calendar'], ['messages', '07 Messages'],
+  ['messages', '07 Messages'],
   ['reports', '08 Reports'], ['settings', '09 Settings'], ['site-editor', '10 Site Editor'],
 ];
 
@@ -329,10 +330,14 @@ export default function App() {
           <Properties />
           <Customers />
           <Mgmt />
+          <Pipeline />
+          <Leads />
+          <Calendar />
           {PENDING.map(([id, label]) => <div key={id} className={pageClass(id)} id={'page-' + id} data-screen-label={label} style={id === 'messages' ? { position: 'relative' } : undefined}></div>)}
         </div>
       </div>
       <PropertyModal />
+      <SalesModals />
       <MgmtModals />
       <NotifPanel />
       <Toasts />

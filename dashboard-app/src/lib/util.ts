@@ -23,6 +23,8 @@ export function timeAgo(iso: any) {
 export const PROP_KINDS: Record<string, string> = { apartment: 'شقة', villa: 'فيلا', floor: 'دور', annex: 'ملحق', shop: 'محل', office: 'مكتب', land: 'أرض' };
 export const PROP_STATUS: Record<string, string> = { active: 'متاح', rented: 'تم التأجير', sold: 'تم البيع', inactive: 'مخفي' };
 export const SOURCE_LABELS: Record<string, string> = { website: 'الموقع', portal: 'البوابة', direct: 'مباشر', referral: 'إحالة', chatbot: 'شات بوت' };
+export const STAGE_LABELS: Record<string, string> = { new: 'جديد', qualified: 'مؤهل', viewing: 'معاينة', offer: 'عرض', closed: 'مغلق' };
+export const STAGE_BADGES: Record<string, string> = { new: 'badge-teal', qualified: 'badge-teal', viewing: 'badge-sand', offer: 'badge-amber', closed: 'badge-green' };
 
 export const STAGES_DEFAULT = [
   { k: 'new', label: 'جديد', color: 'var(--ink-200)' },
@@ -31,7 +33,7 @@ export const STAGES_DEFAULT = [
   { k: 'offer', label: 'عرض', color: 'var(--warning-50)' },
   { k: 'closed', label: 'مغلق ✓', color: 'var(--success-50)' },
 ];
-const _customLabels = JSON.parse(localStorage.getItem('kanbanLabels') || '{}');
+export const _customLabels = JSON.parse(localStorage.getItem('kanbanLabels') || '{}');
 export const STAGES = STAGES_DEFAULT.map(s => ({ ...s, label: _customLabels[s.k] || s.label }));
 
 export function alertMatches(a: any, p: any) {

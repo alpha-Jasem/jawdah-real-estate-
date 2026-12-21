@@ -49,6 +49,11 @@ export const S: any = {
   hideAfter: '0',
   CUSTOMERS: [] as any[], CUST_LEADS: [] as any[], custLoaded: false, custError: false, custWeek: 0,
   alertsError: false,
+  kanbanData: { new: [], qualified: [], viewing: [], offer: [], closed: [] } as Record<string, any[]>,
+  CAL_EVENTS: {} as Record<string, any[]>,
+  calYear: new Date().getFullYear(), calMonth: new Date().getMonth(),
+  leadsPage: 1,
+  leadEdit: { seq: 0, id: null as any },
 };
 
 const listeners = new Set<() => void>();
