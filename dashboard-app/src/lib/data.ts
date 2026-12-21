@@ -1,6 +1,7 @@
 // Data loading — ported from the original loaders (same queries, same mapping).
 import { S, sb, bump, showToast } from './store';
 import { timeAgo, SOURCE_LABELS } from './util';
+import { renderFunnel, updateMonthlyChart } from './reports';
 
 const BG_GRADIENTS = [
   'linear-gradient(135deg,#3AA9B3,#174F55)',
@@ -183,6 +184,7 @@ export async function loadAnalytics() {
   S.kpi = { ...S.kpi, visits: monthCount.toLocaleString('ar-SA'), wa: S.ANALYTICS_ROWS.filter((r: any) => r.event === 'click_whatsapp').length };
   S.analyticsLoaded++;
   bump();
+  updateMonthlyChart();
 }
 
 export async function loadMgmt() {
@@ -233,6 +235,7 @@ export async function loadAllData() {
   ]);
   S.dataReady = true;
   bump();
+  renderFunnel();
   loadAnalytics();
   setTimeout(hideSplash, 400);
   if (realtimeStarted) return;

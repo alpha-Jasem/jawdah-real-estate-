@@ -9,8 +9,10 @@ import { PropertyModal } from './modals/PropertyModal';
 import { Mgmt, MgmtModals } from './pages/Mgmt';
 import { Pipeline, Leads, Calendar, SalesModals } from './pages/Sales';
 import { Messages } from './pages/Messages';
+import { Reports } from './pages/Reports';
+import { onReportsOpen } from './lib/reports';
 
-onNav(page => { if (page === 'customers') loadCustomers(); if (page === 'mgmt') loadMgmt(); });
+onNav(page => { if (page === 'customers') loadCustomers(); if (page === 'mgmt') loadMgmt(); if (page === 'reports') onReportsOpen(); });
 
 // ── auth (same flow as the original DOMContentLoaded handler) ──
 function showApp(user: any) {
@@ -270,7 +272,7 @@ function TabBar() {
 
 // Pages not ported yet — kept as empty containers so layout and navigation behave the same.
 const PENDING: Array<[string, string]> = [
-  ['reports', '08 Reports'], ['settings', '09 Settings'], ['site-editor', '10 Site Editor'],
+  ['settings', '09 Settings'], ['site-editor', '10 Site Editor'],
 ];
 
 function NotifPanel() {
@@ -334,6 +336,7 @@ export default function App() {
           <Leads />
           <Calendar />
           <Messages />
+          <Reports />
           {PENDING.map(([id, label]) => <div key={id} className={pageClass(id)} id={'page-' + id} data-screen-label={label} style={id === 'messages' ? { position: 'relative' } : undefined}></div>)}
         </div>
       </div>
