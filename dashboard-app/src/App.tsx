@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { S, sb, bump, useStore, showToast, navTo, onNav, pageClass, openAddProperty } from './lib/store';
-import { loadAllData, loadNotifications, hideSplash, trackEvent, loadCustomers } from './lib/data';
+import { loadAllData, loadNotifications, hideSplash, trackEvent, loadCustomers, loadMgmt } from './lib/data';
 import { Icon } from './ui/Icon';
 import { Overview } from './pages/Overview';
 import { Properties } from './pages/Properties';
 import { Customers } from './pages/Customers';
 import { PropertyModal } from './modals/PropertyModal';
+import { Mgmt, MgmtModals } from './pages/Mgmt';
 
-onNav(page => { if (page === 'customers') loadCustomers(); });
+onNav(page => { if (page === 'customers') loadCustomers(); if (page === 'mgmt') loadMgmt(); });
 
 // ── auth (same flow as the original DOMContentLoaded handler) ──
 function showApp(user: any) {
@@ -267,7 +268,6 @@ function TabBar() {
 
 // Pages not ported yet — kept as empty containers so layout and navigation behave the same.
 const PENDING: Array<[string, string]> = [
-  ['mgmt', '09 Management'],
   ['pipeline', '04 Pipeline'], ['leads', '05 Leads'], ['calendar', '06 Calendar'], ['messages', '07 Messages'],
   ['reports', '08 Reports'], ['settings', '09 Settings'], ['site-editor', '10 Site Editor'],
 ];
@@ -328,10 +328,12 @@ export default function App() {
           <div className={pageClass('website')} id="page-website" data-screen-label="02 Website Manager"></div>
           <Properties />
           <Customers />
+          <Mgmt />
           {PENDING.map(([id, label]) => <div key={id} className={pageClass(id)} id={'page-' + id} data-screen-label={label} style={id === 'messages' ? { position: 'relative' } : undefined}></div>)}
         </div>
       </div>
       <PropertyModal />
+      <MgmtModals />
       <NotifPanel />
       <Toasts />
     </>
