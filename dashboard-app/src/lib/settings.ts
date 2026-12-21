@@ -74,3 +74,15 @@ export async function saveMonthlyTarget() {
   S.JD_TARGET = v; bump();
   showToast(v ? `تم حفظ الهدف: ${v} عقار في الشهر ✓` : 'تم إلغاء الهدف ✓', 'success');
 }
+
+// Same write as saveMonthlyTarget(), but from a value (used by the inline dialog on the overview).
+export async function saveTargetValue(raw: string): Promise<boolean> {
+  const t = raw.trim();
+  const v = t === '' ? 0 : Number(t);
+  if (!Number.isInteger(v) || v < 0 || v > 9999) { showToast('اكتب رقم صحيح بين 0 و 9999', 'error'); return false; }
+  const { error } = await sb.from('site_settings').upsert({ key: 'monthly_close_target', value: String(v) }, { onConflict: 'key' });
+  if (error) { showToast('خطأ في الحفظ: ' + error.message, 'error'); return false; }
+  S.JD_TARGET = v; bump();
+  showToast(v ? `تم حفظ الهدف: ${v} عقار في الشهر ✓` : 'تم إلغاء الهدف ✓', 'success');
+  return true;
+}

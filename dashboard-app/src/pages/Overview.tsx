@@ -1,9 +1,10 @@
 // «الرئيسية» — ported from #page-overview, renderEstateOverview(), renderJdExtras(), renderJdTable(),
 // renderMgOverview(), renderActivityFeed(), renderCharts() (visits) and renderSparklines().
 import { Fragment, useEffect, useRef, useState } from 'react';
-import { S, bump, useStore, navTo, showToast, openAddProperty, openEditProperty, pageClass } from '../lib/store';
+import { S, bump, useStore, navTo, showToast, openModal, closeModal, isOpen, openAddProperty, openEditProperty, pageClass } from '../lib/store';
 import { waTo, PROP_KINDS, SOURCE_LABELS, STAGES, mgFmt, mgPayState, mgActive, mgDaysTo, mgToday, mtIsOpen } from '../lib/util';
 import { updateLeadStage } from '../lib/data';
+import { saveTargetValue } from '../lib/settings';
 import { Chart, TEAL, TEAL_LIGHT, buildVisitsLabels, buildVisitsData, buildClientsData, buildWAData } from '../lib/charts';
 import { Icon } from '../ui/Icon';
 import { AreaChart, Area } from '../components/charts/area-chart';
@@ -105,6 +106,8 @@ export function Overview() {
   const [q, setQ] = useState('');
   const [period, setPeriod] = useState('week');
   const [showAll, setShowAll] = useState(false);
+  const [targetDraft, setTargetDraft] = useState('');
+  const [savingT, setSavingT] = useState(false);
 
   const P = S.PROPERTIES, L = S.LEADS;
   const now = Date.now();
@@ -131,11 +134,11 @@ export function Overview() {
     closedBar = Math.min(100, pct);
     closedOf = 'من ' + T + ' هدف';
     const left = T - closed, dLeft = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).getDate() - new Date().getDate();
-    closedSub = left > 0 ? `باقي ${left} · ${dLeft ? dLeft + ' يوم على نهاية الشهر' : 'آخر يوم في الشهر'}` : 'حققت هدف الشهر ✓';
+    closedSub = <>{left > 0 ? `باقي ${left} · ${dLeft ? dLeft + ' يوم على نهاية الشهر' : 'آخر يوم في الشهر'}` : 'حققت هدف الشهر ✓'}{' · '}<button type="button" className="jd-link jd-link-in" onClick={() => { setTargetDraft(String(T)); openModal('modal-target'); }}>تعديل الهدف</button></>;
   } else {
     closedBar = pool ? Math.round(closed / pool * 100) : 0;
     closedOf = 'من ' + pool + ' معروض';
-    closedSub = <>{(pool ? 'نسبة الإغلاق ' + Math.round(closed / pool * 100) + '%' : 'ما فيه عقارات معروضة بعد') + ' · '}<button type="button" className="jd-link jd-link-in" onClick={() => { navTo('settings'); setTimeout(() => (document.getElementById('set-target') as any)?.focus(), 200); }}>حدّد هدف الشهر</button></>;
+    closedSub = <>{(pool ? 'نسبة الإغلاق ' + Math.round(closed / pool * 100) + '%' : 'ما فيه عقارات معروضة بعد') + ' · '}<button type="button" className="jd-link jd-link-in" onClick={() => { setTargetDraft(''); openModal('modal-target'); }}>حدّد هدف الشهر</button></>;
   }
   const feat = av.find(jdImg) || av[0] || P[0];
   const featOpen = () => (feat ? openEditProperty(feat) : openAddProperty());
@@ -213,7 +216,7 @@ export function Overview() {
               <span className="jd-lbl">أُجّرت أو بيعت هذا الشهر</span>
               <span className="jd-big"><b id="est-k-closed">{ready ? closed : '—'}</b> <small id="jd-closed-of">{ready ? closedOf : 'عقار'}</small></span>
               <span className="jd-sub" id="jd-closed-s">{ready ? closedSub : 'من الموقع مباشرة'}</span>
-              <div className="jd-meter jd-meter-sand"><i id="jd-closed-bar" style={{ width: (ready ? closedBar : 0) + '%' }}></i></div>
+              <div className="jd-meter jd-meter-sand jd-live"><i id="jd-closed-bar" style={{ width: (ready ? closedBar : 0) + '%' }}></i></div>
             </div>
           </div>
           <div className={'jd-feature' + (ready ? ' is-link' : '')} id="jd-feature" tabIndex={ready ? 0 : undefined} role={ready ? 'button' : undefined}
@@ -446,6 +449,20 @@ export function Overview() {
                   </Fragment>
                 ))}
           </div>
+        </div>
+      </div>
+
+      <div className={'overlay' + (isOpen('modal-target') ? ' open' : '')} id="modal-target" onClick={e => { if (e.target === e.currentTarget) closeModal('modal-target'); }}>
+        <div className="modal" style={{ width: 400, maxWidth: '92vw' }}>
+          <div className="modal-header"><span className="modal-title">هدف الشهر</span><button className="btn btn-ghost btn-sm" type="button" onClick={() => closeModal('modal-target')}>✕</button></div>
+          <form onSubmit={async e => { e.preventDefault(); setSavingT(true); const ok = await saveTargetValue(targetDraft); setSavingT(false); if (ok) closeModal('modal-target'); }}>
+            <div className="form-group"><label className="form-label">كم عقار تبي تأجّره أو تبيعه هذا الشهر؟</label>
+              <input className="form-input" id="ov-target-input" type="number" inputMode="numeric" min={0} max={9999} step={1} autoFocus={isOpen('modal-target')} value={targetDraft} onChange={e => setTargetDraft(e.target.value)} placeholder="مثال: 4" /></div>
+            <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 16 }}>
+              <button className="btn btn-secondary" type="button" onClick={() => closeModal('modal-target')}>إلغاء</button>
+              <button className="btn btn-primary" type="submit" disabled={savingT}>{savingT ? 'جارٍ الحفظ…' : 'حفظ الهدف'}</button>
+            </div>
+          </form>
         </div>
       </div>
     </div>

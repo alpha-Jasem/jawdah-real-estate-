@@ -1,0 +1,8 @@
+/* هدف الشهر: شريط متحرك */
+.jd-live i { transform-origin: right center; animation: jd-fill 1.4s cubic-bezier(.22,1,.36,1) both; position: relative; overflow: hidden; }
+.jd-live i::after { content: ''; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.45) 50%, transparent 70%); background-size: 200% 100%; animation: jd-shine 2.4s ease-in-out infinite; }
+.jd-live.jd-meter-sand { background-size: 22px 22px; animation: jd-stripes 1.6s linear infinite; }
+@keyframes jd-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes jd-shine { from { background-position: 200% 0; } to { background-position: -100% 0; } }
+@keyframes jd-stripes { from { background-position: 0 0; } to { background-position: -22px 0; } }
+@media (prefers-reduced-motion: reduce) { .jd-live i, .jd-live i::after, .jd-live.jd-meter-sand { animation: none; } }
