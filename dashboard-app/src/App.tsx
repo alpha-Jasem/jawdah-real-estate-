@@ -14,6 +14,7 @@ import { onReportsOpen } from './lib/reports';
 import { Settings } from './pages/Settings';
 import { SiteEditorPages, SiteEditorModals } from './pages/SiteEditor';
 import { loadActivityLog, loadLogoSetting } from './lib/settings';
+import { computeReminders, isRead, unreadCount, markAllRead } from './lib/reminders';
 
 onNav(page => { if (page === 'customers') loadCustomers(); if (page === 'mgmt') loadMgmt(); if (page === 'reports') onReportsOpen(); if (page === 'settings') { loadActivityLog(); loadLogoSetting(); loadMonthlyTarget(); } if (page === 'site-editor') (window as any).loadSiteEditor(); });
 
@@ -236,7 +237,7 @@ function Header() {
         <GlobalSearch />
         <button type="button" className="jn-ico" title="الإشعارات" aria-label="الإشعارات" onClick={() => { S.notifOpen = !S.notifOpen; bump(); if (S.notifOpen) loadNotifications(); }}>
           <Icon name="bell" width={19} height={19} />
-          <span className="notif-dot" style={S.notifDot ? undefined : { display: 'none' }}></span>
+          <span className="notif-dot" style={S.notifDot || unreadCount(computeReminders()) ? undefined : { display: 'none' }}></span>
         </button>
         <div className="admin-card">
           <button type="button" className="admin-card-btn jn-avatar-btn" onClick={() => setAdminOpen(v => !v)} aria-label="الحساب" title={email || undefined}>
@@ -276,14 +277,34 @@ function TabBar() {
 
 function NotifPanel() {
   useStore();
+  const reminders = computeReminders();
+  const unread = unreadCount(reminders);
   const close = () => { S.notifOpen = false; bump(); };
+  const go = (page: string) => { close(); navTo(page); };
   return (
     <div className={'overlay' + (S.notifOpen ? ' open' : '')} id="notif-panel" onClick={e => { if (e.target === e.currentTarget) close(); }}>
-      <div style={{ position: 'fixed', top: 72, left: 24, width: 340, background: 'var(--bg-elevated)', border: '1px solid var(--border)', borderRadius: 16, padding: 20, zIndex: 51, boxShadow: 'var(--shadow-xl)' }}>
+      <div style={{ position: 'fixed', top: 72, left: 24, width: 340, maxHeight: 'calc(100vh - 96px)', overflowY: 'auto', background: 'var(--bg-elevated)', border: '1px solid var(--border)', borderRadius: 16, padding: 20, zIndex: 51, boxShadow: 'var(--shadow-xl)' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
           <span style={{ fontSize: 16, fontWeight: 700 }}>الإشعارات</span>
-          <button className="btn btn-ghost btn-sm" onClick={close}>تمييز كمقروء</button>
+          <button className="btn btn-ghost btn-sm" onClick={() => { markAllRead(reminders); S.notifDot = false; close(); }}>تمييز كمقروء</button>
         </div>
+        {reminders.length ? (
+          <div id="reminders-list" style={{ marginBottom: 14 }}>
+            <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--fg-muted)', marginBottom: 6 }}>تذكيرات{unread ? ` · ${unread} جديدة` : ''}</div>
+            {reminders.slice(0, 12).map(r => (
+              <div className="activity-item" key={r.id} onClick={() => go(r.page)} style={{ cursor: 'pointer', opacity: isRead(r.id) ? 0.55 : 1 }}>
+                <div className="activity-icon"><Icon name={r.icon} width={14} height={14} style={{ color: r.level === 'late' ? 'var(--danger-500)' : 'var(--brand-teal-700)' }} /></div>
+                <div className="activity-content">
+                  <div className="activity-title">{r.title}</div>
+                  <div className="activity-desc">{r.desc}</div>
+                </div>
+                <div className="activity-time">{r.tag}</div>
+              </div>
+            ))}
+            {reminders.length > 12 ? <div style={{ fontSize: 12, color: 'var(--fg-muted)', padding: '6px 0' }}>و{reminders.length - 12} تذكير آخر</div> : null}
+          </div>
+        ) : null}
+        <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--fg-muted)', marginBottom: 6 }}>آخر العملاء</div>
         <div id="notif-list" style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
           {S.notifs === null
             ? <div style={{ textAlign: 'center', padding: 24, color: 'var(--fg-muted)', fontSize: 13 }}>جارٍ التحميل...</div>
