@@ -12,9 +12,10 @@ import { Messages } from './pages/Messages';
 import { Reports } from './pages/Reports';
 import { onReportsOpen } from './lib/reports';
 import { Settings } from './pages/Settings';
+import { SiteEditorPages, SiteEditorModals } from './pages/SiteEditor';
 import { loadActivityLog, loadLogoSetting } from './lib/settings';
 
-onNav(page => { if (page === 'customers') loadCustomers(); if (page === 'mgmt') loadMgmt(); if (page === 'reports') onReportsOpen(); if (page === 'settings') { loadActivityLog(); loadLogoSetting(); loadMonthlyTarget(); } });
+onNav(page => { if (page === 'customers') loadCustomers(); if (page === 'mgmt') loadMgmt(); if (page === 'reports') onReportsOpen(); if (page === 'settings') { loadActivityLog(); loadLogoSetting(); loadMonthlyTarget(); } if (page === 'site-editor') (window as any).loadSiteEditor(); });
 
 // ── auth (same flow as the original DOMContentLoaded handler) ──
 function showApp(user: any) {
@@ -272,10 +273,6 @@ function TabBar() {
 }
 
 
-// Pages not ported yet — kept as empty containers so layout and navigation behave the same.
-const PENDING: Array<[string, string]> = [
-  ['site-editor', '10 Site Editor'],
-];
 
 function NotifPanel() {
   useStore();
@@ -330,7 +327,7 @@ export default function App() {
           <Header />
           <TabBar />
           <Overview />
-          <div className={pageClass('website')} id="page-website" data-screen-label="02 Website Manager"></div>
+          <SiteEditorPages part="website" />
           <Properties />
           <Customers />
           <Mgmt />
@@ -340,12 +337,13 @@ export default function App() {
           <Messages />
           <Reports />
           <Settings doLogout={doLogout} />
-          {PENDING.map(([id, label]) => <div key={id} className={pageClass(id)} id={'page-' + id} data-screen-label={label} style={id === 'messages' ? { position: 'relative' } : undefined}></div>)}
+          <SiteEditorPages part="editor" />
         </div>
       </div>
       <PropertyModal />
       <SalesModals />
       <MgmtModals />
+      <SiteEditorModals />
       <NotifPanel />
       <Toasts />
     </>

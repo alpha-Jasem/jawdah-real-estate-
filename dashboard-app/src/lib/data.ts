@@ -24,6 +24,7 @@ export async function loadProjects() {
     image_url: p.image_url || null,
     bg: BG_GRADIENTS[i % BG_GRADIENTS.length],
   }));
+  (window as any).renderProjects?.();
   S.kpi = { ...S.kpi, projects: S.PROJECTS.filter((p: any) => p.status === 'published').length, drafts: S.PROJECTS.filter((p: any) => p.status === 'draft').length };
   bump();
 }
